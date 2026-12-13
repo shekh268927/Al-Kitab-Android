@@ -5,125 +5,61 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Al-Kitab – বাংলা কুরআন</title>
   <style>
-    :root {
-      --bg: #0b192c; --card: #132743; --text: #f8fafc; --muted: #94a3b8;
-      --accent: #10b981; --gold: #fbbf24; --border: #234066; --arabic: #fef08a;
-    }
-    body.light {
-      --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #475569;
-      --accent: #059669; --gold: #d97706; --border: #cbd5e1; --arabic: #065f46;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 80px; transition: 0.2s; }
-    header {
-      background: var(--card); border-bottom: 2px solid var(--border);
-      padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
-      gap: 8px; flex-wrap: wrap;
-    }
+    :root { --bg: #0b192c; --card: #132743; --text: #f8fafc; --muted: #94a3b8; --accent: #10b981; --gold: #fbbf24; --border: #234066; --arabic: #fef08a; }
+    body.light { --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #475569; --accent: #059669; --gold: #d97706; --border: #cbd5e1; --arabic: #065f46; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 80px; }
+    header { background: var(--card); border-bottom: 2px solid var(--border); padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-title { font-size: 17px; font-weight: 800; color: var(--accent); line-height: 1.2; }
+    .brand-title { font-size: 17px; font-weight: 800; color: var(--accent); }
     .brand-sub { font-size: 11px; color: var(--gold); font-weight: 600; }
-    .controls { display: flex; gap: 6px; flex-wrap: wrap; }
-    button, select, input {
-      background: var(--bg); color: var(--text); border: 1px solid var(--border);
-      border-radius: 8px; padding: 7px 10px; font-size: 12px; outline: none;
-    }
+    .controls { display: flex; gap: 6px; }
+    button, select, input { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 12px; outline: none; }
     button.save-btn { background: var(--accent); color: #fff; border: none; font-weight: 700; }
     .container { max-width: 800px; margin: 0 auto; padding: 12px; }
-    .toolbar {
-      display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px;
-      background: var(--card); padding: 10px; border-radius: 12px; border: 1px solid var(--border);
-    }
-    .toolbar select { width: 100%; font-size: 14px; font-weight: 600; }
-    .toolbar input { width: 100%; font-size: 13px; padding: 8px 10px; }
-    .status-bar {
-      font-size: 12px; color: var(--accent); margin-bottom: 10px;
-      display: flex; justify-content: space-between; align-items: center;
-      background: rgba(16, 185, 129, 0.12); padding: 7px 10px; border-radius: 8px;
-    }
-    .ayah-card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px; margin-bottom: 14px;
-    }
-    .ayah-head {
-      display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 10px;
-    }
-    .badge {
-      background: var(--accent); color: #fff; font-size: 12px; font-weight: 700;
-      padding: 4px 10px; border-radius: 99px;
-    }
-    .arabic-full {
-      font-size: 28px; line-height: 2.0; text-align: right; direction: rtl;
-      color: var(--arabic); margin-bottom: 12px; font-weight: 600;
-    }
+    .toolbar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; background: var(--card); padding: 10px; border-radius: 12px; border: 1px solid var(--border); }
+    .toolbar select, .toolbar input { width: 100%; font-size: 14px; }
+    .status-bar { font-size: 12px; color: var(--accent); margin-bottom: 10px; display: flex; justify-content: space-between; background: rgba(16,185,129,0.12); padding: 7px 10px; border-radius: 8px; }
+    .ayah-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+    .ayah-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 10px; }
+    .badge { background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; }
+    .arabic-full { font-size: 28px; line-height: 2.0; text-align: right; direction: rtl; color: var(--arabic); margin-bottom: 12px; font-weight: 600; }
     table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 13px; table-layout: fixed; }
     th, td { border: 1px solid var(--border); padding: 8px 6px; text-align: left; word-wrap: break-word; }
-    th { background: rgba(16, 185, 129, 0.16); color: var(--accent); font-size: 12px; }
+    th { background: rgba(16,185,129,0.16); color: var(--accent); font-size: 12px; }
     td.ar-cell { text-align: right; direction: rtl; font-size: 19px; color: var(--arabic); font-weight: 600; width: 28%; }
-    td.pr-cell { width: 32%; }
-    td.mn-cell { width: 40%; }
     .editable { cursor: pointer; }
-    .edit-tag { display: inline-block; font-size: 10px; color: var(--gold); margin-left: 3px; }
-    .full-tr {
-      background: rgba(148, 163, 184, 0.09); padding: 10px; border-radius: 8px;
-      font-size: 14px; line-height: 1.65;
-    }
-    .modal {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none;
-      align-items: center; justify-content: center; padding: 16px; z-index: 100;
-    }
+    .full-tr { background: rgba(148,163,184,0.09); padding: 10px; border-radius: 8px; font-size: 14px; line-height: 1.65; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
     .modal.open { display: flex; }
-    .modal-box {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 16px; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 10px;
-    }
-    .modal-box textarea {
-      width: 100%; min-height: 75px; background: var(--bg); color: var(--text);
-      border: 1px solid var(--border); border-radius: 8px; padding: 8px; font-size: 14px;
-    }
+    .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 10px; }
+    .modal-box textarea { width: 100%; min-height: 75px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px; font-size: 14px; }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <svg width="36" height="36" viewBox="0 0 64 64" fill="none">
-        <rect width="64" height="64" rx="14" fill="#064e3b" stroke="#fbbf24" stroke-width="2"/>
-        <path d="M32 10L37 19H47L42 28L47 37H37L32 46L27 37H17L22 28L17 19H27L32 10Z" fill="#fbbf24" fill-opacity="0.22"/>
-        <path d="M14 20L32 25L50 20V46L32 51L14 46V20Z" fill="#10b981" stroke="#fbbf24" stroke-width="2.5"/>
-        <path d="M32 25V51" stroke="#fef08a" stroke-width="2"/>
-        <path d="M19 29L27 31M19 36L27 38M45 29L37 31M45 36L37 38" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
-      </svg>
-      <div>
-        <div class="brand-title">Al-Kitab (আল-কিতাব)</div>
-        <div class="brand-sub">১১৪ সূরা • সম্পূর্ণ অফলাইন</div>
-      </div>
+      <svg width="36" height="36" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="14" fill="#064e3b" stroke="#fbbf24" stroke-width="2"/><path d="M14 20L32 25L50 20V46L32 51L14 46V20Z" fill="#10b981" stroke="#fbbf24" stroke-width="2.5"/><path d="M32 25V51" stroke="#fef08a" stroke-width="2"/></svg>
+      <div><div class="brand-title">Al-Kitab (আল-কিতাব)</div><div class="brand-sub">১১৪ সূরা • সম্পূর্ণ অফলাইন</div></div>
     </div>
     <div class="controls">
-      <button onclick="toggleTheme()">🌓 থিম</button>
+      <button onclick="document.body.classList.toggle('light')">🌓 থিম</button>
       <button onclick="exportBackup()">⬇️ ব্যাকআপ</button>
       <button onclick="document.getElementById('impFile').click()">⬆️ রিস্টোর</button>
       <input type="file" id="impFile" accept=".json" style="display:none" onchange="importBackup(event)" />
     </div>
   </header>
-
   <div class="container">
     <div class="toolbar">
       <select id="surahSelect" onchange="selectSurah(Number(this.value))"></select>
       <input type="text" id="searchInput" placeholder="আয়াত, উচ্চারণ বা বাংলা অর্থ খুঁজুন..." oninput="renderAyahs()" />
     </div>
-
-    <div class="status-bar">
-      <span id="saveStatus">✅ নেটিভ SQLite ডেটাবেস যুক্ত</span>
-      <span id="surahMeta"></span>
-    </div>
-
-    <div id="ayahList"><div class="ayah-card">⏳ ১১৪ সূরার অফলাইন কুরআন ডেটাবেস প্রস্তুত হচ্ছে...</div></div>
+    <div class="status-bar"><span id="saveStatus">✅ নেটিভ SQLite প্রস্তুত</span><span id="surahMeta"></span></div>
+    <div id="ayahList"><div class="ayah-card">⏳ ১১৪ সূরা লোড হচ্ছে...</div></div>
   </div>
-
   <div class="modal" id="editModal">
     <div class="modal-box">
-      <h3 id="modalTitle">অর্থ সম্পাদনা করুন</h3>
+      <h3 id="modalTitle">সম্পাদনা</h3>
       <label id="pronLabel" style="font-size:12px;color:var(--muted)">বাংলা উচ্চারণ:</label>
       <textarea id="editPron"></textarea>
       <label style="font-size:12px;color:var(--muted)">বাংলা অর্থ:</label>
@@ -134,242 +70,79 @@
       </div>
     </div>
   </div>
-
   <script>
-    const SURAH_NAMES = [
-      "১. আল-ফাতিহা", "২. আল-বাকারা", "৩. আলে ইমরান", "৪. আন-নিসা", "৫. আল-মায়িদাহ",
-      "৬. আল-আনআম", "৭. আল-আরাফ", "৮. আল-আনফাল", "৯. আত-তাওবাহ", "১০. ইউনুস",
-      "১১. হুদ", "১২. ইউসুফ", "১৩. আর-রাদ", "১৪. ইবরাহীম", "১৫. আল-হিজর",
-      "১৬. আন-নাহল", "১৭. বনী ইসরাঈল", "১৮. আল-কাহফ", "১৯. মারইয়াম", "২০. ত্বা-হা",
-      "২১. আল-আম্বিয়া", "২২. আল-হাজ্জ", "২৩. আল-মুমিনূন", "২৪. আন-নূর", "২৫. আল-ফুরকান",
-      "২৬. আশ-শুআরা", "২৭. আন-নামল", "২৮. আল-কাসাস", "২৯. আল-আনকাবূত", "৩০. আর-রূম",
-      "৩১. লুকমান", "৩২. আস-সাজদাহ", "৩৩. আল-আহযাব", "৩৪. সাবা", "৩৫. ফাতির",
-      "৩৬. ইয়াসীন", "৩৭. আস-সাফফাত", "৩৮. ছোয়াদ", "৩৯. আয-যুমার", "৪০. গাফির",
-      "৪১. হা-মীম সাজদাহ", "৪২. আশ-শূরা", "৪৩. আয-যুখরুফ", "৪৪. আদ-দুখান", "৪৫. আল-জাসিয়াহ",
-      "৪৬. আল-আহকাফ", "৪৭. মুহাম্মাদ", "৪৮. আল-ফাতহ", "৪৯. আল-হুজুরাত", "৫০. ক্বাফ",
-      "৫১. আয-যারিয়াত", "৫২. আত-তূর", "৫৩. আন-নাজম", "৫৪. আল-কামার", "৫৫. আর-রাহমান",
-      "৫৬. আল-ওয়াকিয়াহ", "৫৭. আল-হাদীদ", "৫৮. আল-মুজাদালাহ", "৫৯. আল-হাশর", "৬০. আল-মুমতাহিনাহ",
-      "৬১. আস-সাফ", "৬২. আল-জুমুআহ", "৬৩. আল-মুনাফিকূন", "৬৪. আত-তাগাবুন", "৬৫. আত-তালাক",
-      "৬৬. আত-তাহরীম", "৬৭. আল-মুলক", "৬৮. আল-কলম", "৬৯. আল-হাক্কাহ", "৭০. আল-মাআরিজ",
-      "৭১. নূহ", "৭২. আল-জিন", "৭৩. আল-মুযযাম্মিল", "৭৪. আল-মুদ্দাসসির", "৭৫. আল-কিয়ামাহ",
-      "৭৬. আদ-দাহর", "৭৭. আল-মুরসালাত", "৭৮. আন-নাবা", "৭৯. আন-নাযিআত", "৮০. আবাসা",
-      "৮১. আত-তাকভীর", "৮২. আল-ইনফিতার", "৮৩. আল-মুতাফফিফীন", "৮৪. আল-ইনশিকাক", "৮৫. আল-বুরূজ",
-      "৮৬. আত-তারিক", "৮৭. আল-আলা", "৮৮. আল-গাশিয়াহ", "৮৯. আল-ফাজর", "৯০. আল-বালাদ",
-      "৯১. আশ-শামস", "৯২. আল-লাইল", "৯৩. আদ-দুহা", "৯৪. আল-ইনশিরাহ", "৯৫. আত-তীন",
-      "৯৬. আল-আলাক", "৯৭. আল-কদর", "৯৮. আল-বাইয়্যিনাহ", "৯৯. আয-যিলযাল", "১০০. আল-আদিয়াত",
-      "১০১. আল-কারিআহ", "১০২. আত-তাকাসুর", "১০৩. আল-আসর", "১০৪. আল-হুমাযাহ", "১০৫. আল-ফীল",
-      "১০৬. কুরাইশ", "১০৭. আল-মাঊন", "১০৮. আল-কাওসার", "১০৯. আল-কাফিরূন", "১১০. আন-নাসর",
-      "১১১. আল-লাহাব", "১১২. আল-ইখলাস", "১১৩. আল-ফালাক", "১১৪. আন-নাস"
-    ];
-
-    let quranData = {};
-    let userEdits = {};
-    let currentSurah = 1;
-    let editTarget = null;
-
-    function toBnNum(n) {
-      const d = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
-      return String(n).replace(/\d/g, x => d[x]);
-    }
-
+    const SURAH_NAMES = ["১. আল-ফাতিহা","২. আল-বাকারা","৩. আলে ইমরান","৪. আন-নিসা","৫. আল-মায়িদাহ","৬. আল-আনআম","৭. আল-আরাফ","৮. আল-আনফাল","৯. আত-তাওবাহ","১০. ইউনুস","১১. হুদ","১২. ইউসুফ","১৩. আর-রাদ","১৪. ইবরাহীম","১৫. আল-হিজর","১৬. আন-নাহল","১৭. বনী ইসরাঈল","১৮. আল-কাহফ","১৯. মারইয়াম","২০. ত্বা-হা","২১. আল-আম্বিয়া","২২. আল-হাজ্জ","২৩. আল-মুমিনূন","২৪. আন-নূর","২৫. আল-ফুরকান","২৬. আশ-শুআরা","২৭. আন-নামল","২৮. আল-কাসাস","২৯. আল-আনকাবূত","৩০. আর-রূম","৩১. লুকমান","৩২. আস-সাজদাহ","৩৩. আল-আহযাব","৩৪. সাবা","৩৫. ফাতির","৩৬. ইয়াসীন","৩৭. আস-সাফফাত","৩৮. ছোয়াদ","৩৯. আয-যুমার","৪০. গাফির","৪১. হা-মীম সাজদাহ","৪২. আশ-শূরা","৪৩. আয-যুখরুফ","৪৪. আদ-দুখান","৪৫. আল-জাসিয়াহ","৪৬. আল-আহকাফ","৪৭. মুহাম্মাদ","৪৮. আল-ফাতহ","৪৯. আল-হুজুরাত","৫০. ক্বাফ","৫১. আয-যারিয়াত","৫২. আত-তূর","৫৩. আন-নাজম","৫৪. আল-কামার","৫৫. আর-রাহমান","৫৬. আল-ওয়াকিয়াহ","৫৭. আল-হাদীদ","৫৮. আল-মুজাদালাহ","৫৯. আল-হাশর","৬০. আল-মুমতাহিনাহ","৬১. আস-সাফ","৬২. আল-জুমুআহ","৬৩. আল-মুনাফিকূন","৬৪. আত-তাগাবুন","৬৫. আত-তালাক","৬৬. আত-তাহরীম","৬৭. আল-মুলক","৬৮. আল-কলম","৬৯. আল-হাক্কাহ","৭০. আল-মাআরিজ","৭১. নূহ","৭২. আল-জিন","৭৩. আল-মুযযাম্মিল","৭৪. আল-মুদ্দাসসির","৭৫. আল-কিয়ামাহ","৭৬. আদ-দাহর","৭৭. আল-মুরসালাত","৭৮. আন-নাবা","৭৯. আন-নাযিআত","৮০. আবাসা","৮১. আত-তাকভীর","৮২. আল-ইনফিতার","৮৩. আল-মুতাফফিফীন","৮৪. আল-ইনশিকাক","৮৫. আল-বুরূজ","৮৬. আত-তারিক","৮৭. আল-আলা","৮৮. আল-গাশিয়াহ","৮৯. আল-ফাজর","৯০. আল-বালাদ","৯১. আশ-শামস","৯২. আল-লাইল","৯৩. আদ-দুহা","৯৪. আল-ইনশিরাহ","৯৫. আত-তীন","৯৬. আল-আলাক","৯৭. আল-কদর","৯৮. আল-বাইয়্যিনাহ","৯৯. আয-যিলযাল","১০০. আল-আদিয়াত","১০১. আল-কারিআহ","১০২. আত-তাকাসুর","১০৩. আল-আসর","১০৪. আল-হুমাযাহ","১০৫. আল-ফীল","১০৬. কুরাইশ","১০৭. আল-মাঊন","১০৮. আল-কাওসার","১০৯. আল-কাফিরূন","১১০. আন-নাসর","১১১. আল-লাহাব","১১২. আল-ইখলাস","১১৩. আল-ফালাক","১১৪. আন-নাস"];
+    let quranData = {}, userEdits = {}, currentSurah = 1, editTarget = null;
+    const toBnNum = n => String(n).replace(/\d/g, x => ['০','১','২','৩','৪','৫','৬','৭','৮','৯'][x]);
     function loadSavedEdits() {
-      try {
-        if (window.AndroidSQLiteBridge) {
-          userEdits = JSON.parse(window.AndroidSQLiteBridge.loadAllPermanentEdits() || "{}");
-        } else {
-          userEdits = JSON.parse(localStorage.getItem("alkitab_sqlite_fallback") || "{}");
-        }
-      } catch (e) { userEdits = {}; }
+      try { userEdits = JSON.parse((window.AndroidSQLiteBridge ? window.AndroidSQLiteBridge.loadAllPermanentEdits() : localStorage.getItem("alkitab_fb")) || "{}"); } catch (e) { userEdits = {}; }
     }
-
-    function persistSingleEdit(surah, ayahNum, wordIdx, pron, mean) {
-      const key = `${surah}_${ayahNum}_${wordIdx}`;
-      userEdits[key] = { pron, mean };
-      try {
-        if (window.AndroidSQLiteBridge) {
-          window.AndroidSQLiteBridge.savePermanentEdit(surah, ayahNum, wordIdx, pron, mean);
-        } else {
-          localStorage.setItem("alkitab_sqlite_fallback", JSON.stringify(userEdits));
-        }
-        document.getElementById("saveStatus").textContent = "✅ SQLite-এ স্থায়ীভাবে সেভ হয়েছে (" + new Date().toLocaleTimeString() + ")";
-      } catch (e) {
-        document.getElementById("saveStatus").textContent = "⚠️ সেভ ত্রুটি";
-      }
+    function persistSingleEdit(s, a, w, p, m) {
+      userEdits[`${s}_${a}_${w}`] = { pron: p, mean: m };
+      if (window.AndroidSQLiteBridge) window.AndroidSQLiteBridge.savePermanentEdit(s, a, w, p, m);
+      else localStorage.setItem("alkitab_fb", JSON.stringify(userEdits));
+      document.getElementById("saveStatus").textContent = "✅ SQLite-এ স্থায়ী সেভ হয়েছে (" + new Date().toLocaleTimeString() + ")";
     }
-
     async function initApp() {
       const sel = document.getElementById("surahSelect");
-      SURAH_NAMES.forEach((name, idx) => {
-        const opt = document.createElement("option");
-        opt.value = idx + 1;
-        opt.textContent = name;
-        sel.appendChild(opt);
-      });
-      if (localStorage.getItem("alkitab_theme") === "light") document.body.classList.add("light");
-
+      SURAH_NAMES.forEach((n, i) => { const o = document.createElement("option"); o.value = i + 1; o.textContent = n; sel.appendChild(o); });
       loadSavedEdits();
-      try {
-        const res = await fetch("quran_114.json");
-        quranData = await res.json();
-        document.getElementById("saveStatus").textContent = "✅ ১১৪ সূরা অফলাইন প্রস্তুত (" + Object.keys(userEdits).length + "টি এডিট সেভ করা)";
-        selectSurah(1);
-      } catch (e) {
-        document.getElementById("ayahList").innerHTML = "<div class='ayah-card'>⚠️ অফলাইন ডেটাবেস লোড ত্রুটি।</div>";
-      }
+      const res = await fetch("quran_114.json");
+      quranData = await res.json();
+      document.getElementById("saveStatus").textContent = "✅ ১১৪ সূরা অফলাইন প্রস্তুত";
+      selectSurah(1);
     }
-
-    function toggleTheme() {
-      document.body.classList.toggle("light");
-      localStorage.setItem("alkitab_theme", document.body.classList.contains("light") ? "light" : "dark");
-    }
-
-    function selectSurah(num) {
-      currentSurah = num;
-      document.getElementById("surahSelect").value = num;
-      renderAyahs();
-      window.scrollTo(0, 0);
-    }
-
+    function selectSurah(n) { currentSurah = n; document.getElementById("surahSelect").value = n; renderAyahs(); window.scrollTo(0, 0); }
     function renderAyahs() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const list = quranData[String(currentSurah)] || [];
       document.getElementById("surahMeta").textContent = `মোট আয়াত: ${toBnNum(list.length)}`;
-      const container = document.getElementById("ayahList");
-      container.innerHTML = "";
-
-      list.forEach((ayah) => {
-        const ayahKey = `${currentSurah}_${ayah.n}_-1`;
-        const fullTr = userEdits[ayahKey] ? userEdits[ayahKey].mean : ayah.tr;
-
-        const wordsRendered = ayah.w.map((w, wIdx) => {
-          const wKey = `${currentSurah}_${ayah.n}_${wIdx}`;
-          const ed = userEdits[wKey];
-          return {
-            ar: w.ar,
-            pr: ed ? ed.pron : w.pr,
-            mn: ed ? ed.mean : w.mn
-          };
-        });
-
-        const match = !q || ayah.ar.includes(q) || fullTr.toLowerCase().includes(q) ||
-          wordsRendered.some(w => w.pr.toLowerCase().includes(q) || w.mn.toLowerCase().includes(q));
-        if (!match) return;
-
-        const card = document.createElement("div");
-        card.className = "ayah-card";
-
-        let rows = "";
-        wordsRendered.forEach((w, wIdx) => {
-          rows += `<tr>
-            <td class="ar-cell">${w.ar}</td>
-            <td class="pr-cell editable" onclick="openWordEdit(${ayah.n},${wIdx})">${w.pr} <span class="edit-tag">✏️</span></td>
-            <td class="mn-cell editable" onclick="openWordEdit(${ayah.n},${wIdx})">${w.mn} <span class="edit-tag">✏️</span></td>
-          </tr>`;
-        });
-
-        card.innerHTML = `
-          <div class="ayah-head">
-            <span class="badge">আয়াত ${toBnNum(ayah.n)}</span>
-            <div style="display:flex;gap:6px">
-              <button onclick="openAyahEdit(${ayah.n})">✏️ অনুবাদ এডিট</button>
-              <button onclick="copyAyah(${ayah.n})">📋 কপি</button>
-            </div>
-          </div>
-          <div class="arabic-full">${ayah.ar}</div>
-          <table>
-            <thead><tr><th style="text-align:right">আরবি শব্দ</th><th>বাংলা উচ্চারণ</th><th>বাংলা অর্থ</th></tr></thead>
-            <tbody>${rows}</tbody>
-          </table>
-          <div class="full-tr"><strong>পূর্ণ আয়াত অনুবাদ:</strong> ${fullTr}</div>
-        `;
-        container.appendChild(card);
+      const box = document.getElementById("ayahList"); box.innerHTML = "";
+      list.forEach(ayah => {
+        const fullTr = (userEdits[`${currentSurah}_${ayah.n}_-1`] || {}).mean || ayah.tr;
+        const words = ayah.w.map((w, i) => { const ed = userEdits[`${currentSurah}_${ayah.n}_${i}`]; return { ar: w.ar, pr: ed ? ed.pron : w.pr, mn: ed ? ed.mean : w.mn }; });
+        if (q && !ayah.ar.includes(q) && !fullTr.toLowerCase().includes(q) && !words.some(w => w.pr.toLowerCase().includes(q) || w.mn.toLowerCase().includes(q))) return;
+        const rows = words.map((w, i) => `<tr><td class="ar-cell">${w.ar}</td><td class="editable" onclick="openWordEdit(${ayah.n},${i})">${w.pr} ✏️</td><td class="editable" onclick="openWordEdit(${ayah.n},${i})">${w.mn} ✏️</td></tr>`).join("");
+        const card = document.createElement("div"); card.className = "ayah-card";
+        card.innerHTML = `<div class="ayah-head"><span class="badge">আয়াত ${toBnNum(ayah.n)}</span><div style="display:flex;gap:6px"><button onclick="openAyahEdit(${ayah.n})">✏️ অনুবাদ এডিট</button><button onclick="copyAyah(${ayah.n})">📋 কপি</button></div></div><div class="arabic-full">${ayah.ar}</div><table><thead><tr><th style="text-align:right">আরবি শব্দ</th><th>বাংলা উচ্চারণ</th><th>বাংলা অর্থ</th></tr></thead><tbody>${rows}</tbody></table><div class="full-tr"><strong>পূর্ণ আয়াত অনুবাদ:</strong> ${fullTr}</div>`;
+        box.appendChild(card);
       });
     }
-
-    function openWordEdit(ayahNum, wIdx) {
-      const ayah = (quranData[String(currentSurah)] || []).find(a => a.n === ayahNum);
-      if (!ayah) return;
-      const w = ayah.w[wIdx];
-      const ed = userEdits[`${currentSurah}_${ayahNum}_${wIdx}`];
-      editTarget = { type: "word", ayahNum, wIdx };
-      document.getElementById("modalTitle").textContent = `শব্দ সম্পাদনা (${w.ar})`;
-      document.getElementById("pronLabel").style.display = "block";
-      document.getElementById("editPron").style.display = "block";
-      document.getElementById("editPron").value = ed ? ed.pron : w.pr;
-      document.getElementById("editMean").value = ed ? ed.mean : w.mn;
+    function openWordEdit(a, i) {
+      const ayah = quranData[String(currentSurah)].find(x => x.n === a); const w = ayah.w[i]; const ed = userEdits[`${currentSurah}_${a}_${i}`];
+      editTarget = { t: "w", a, i }; document.getElementById("modalTitle").textContent = `শব্দ সম্পাদনা (${w.ar})`;
+      document.getElementById("pronLabel").style.display = "block"; document.getElementById("editPron").style.display = "block";
+      document.getElementById("editPron").value = ed ? ed.pron : w.pr; document.getElementById("editMean").value = ed ? ed.mean : w.mn;
       document.getElementById("editModal").classList.add("open");
     }
-
-    function openAyahEdit(ayahNum) {
-      const ayah = (quranData[String(currentSurah)] || []).find(a => a.n === ayahNum);
-      if (!ayah) return;
-      const ed = userEdits[`${currentSurah}_${ayahNum}_-1`];
-      editTarget = { type: "ayah", ayahNum };
-      document.getElementById("modalTitle").textContent = `আয়াত ${toBnNum(ayahNum)} অনুবাদ সম্পাদনা`;
-      document.getElementById("pronLabel").style.display = "none";
-      document.getElementById("editPron").style.display = "none";
-      document.getElementById("editMean").value = ed ? ed.mean : ayah.tr;
-      document.getElementById("editModal").classList.add("open");
+    function openAyahEdit(a) {
+      const ayah = quranData[String(currentSurah)].find(x => x.n === a); const ed = userEdits[`${currentSurah}_${a}_-1`];
+      editTarget = { t: "a", a }; document.getElementById("modalTitle").textContent = `আয়াত ${toBnNum(a)} অনুবাদ`;
+      document.getElementById("pronLabel").style.display = "none"; document.getElementById("editPron").style.display = "none";
+      document.getElementById("editMean").value = ed ? ed.mean : ayah.tr; document.getElementById("editModal").classList.add("open");
     }
-
-    function closeModal() {
-      document.getElementById("editModal").classList.remove("open");
-      editTarget = null;
-    }
-
+    function closeModal() { document.getElementById("editModal").classList.remove("open"); editTarget = null; }
     function saveEdit() {
       if (!editTarget) return;
-      if (editTarget.type === "word") {
-        const pron = document.getElementById("editPron").value.trim();
-        const mean = document.getElementById("editMean").value.trim();
-        persistSingleEdit(currentSurah, editTarget.ayahNum, editTarget.wIdx, pron, mean);
-      } else {
-        const mean = document.getElementById("editMean").value.trim();
-        persistSingleEdit(currentSurah, editTarget.ayahNum, -1, "", mean);
-      }
-      closeModal();
-      renderAyahs();
+      if (editTarget.t === "w") persistSingleEdit(currentSurah, editTarget.a, editTarget.i, document.getElementById("editPron").value.trim(), document.getElementById("editMean").value.trim());
+      else persistSingleEdit(currentSurah, editTarget.a, -1, "", document.getElementById("editMean").value.trim());
+      closeModal(); renderAyahs();
     }
-
-    function copyAyah(ayahNum) {
-      const ayah = (quranData[String(currentSurah)] || []).find(a => a.n === ayahNum);
-      if (!ayah) return;
-      const ed = userEdits[`${currentSurah}_${ayahNum}_-1`];
-      const fullTr = ed ? ed.mean : ayah.tr;
-      const txt = `${SURAH_NAMES[currentSurah - 1]} - আয়াত ${toBnNum(ayahNum)}\n${ayah.ar}\n${fullTr}`;
-      navigator.clipboard.writeText(txt);
-      document.getElementById("saveStatus").textContent = "📋 আয়াত কপি করা হয়েছে";
+    function copyAyah(a) {
+      const ayah = quranData[String(currentSurah)].find(x => x.n === a);
+      const tr = (userEdits[`${currentSurah}_${a}_-1`] || {}).mean || ayah.tr;
+      navigator.clipboard.writeText(`${SURAH_NAMES[currentSurah-1]} (${toBnNum(a)})\n${ayah.ar}\n${tr}`);
+      document.getElementById("saveStatus").textContent = "📋 কপি করা হয়েছে";
     }
-
     function exportBackup() {
-      const jsonStr = window.AndroidSQLiteBridge ? window.AndroidSQLiteBridge.loadAllPermanentEdits() : JSON.stringify(userEdits, null, 2);
-      const blob = new Blob([jsonStr], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "Al-Kitab-SQLite-Backup.json";
-      a.click();
+      const j = window.AndroidSQLiteBridge ? window.AndroidSQLiteBridge.loadAllPermanentEdits() : JSON.stringify(userEdits);
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([j], { type: "application/json" })); a.download = "Al-Kitab-Backup.json"; a.click();
     }
-
     function importBackup(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(ev) {
-        const raw = ev.target.result;
-        if (window.AndroidSQLiteBridge) {
-          if (window.AndroidSQLiteBridge.importPermanentEdits(raw)) {
-            loadSavedEdits();
-            document.getElementById("saveStatus").textContent = "✅ SQLite ব্যাকআপ রিস্টোর সম্পন্ন";
-            renderAyahs();
-          } else {
-            alert("সঠিক JSON ব্যাকআপ ফাইল দিন।");
-          }
-        }
-      };
-      reader.readAsText(file);
+      const r = new FileReader();
+      r.onload = ev => { if (window.AndroidSQLiteBridge && window.AndroidSQLiteBridge.importPermanentEdits(ev.target.result)) { loadSavedEdits(); renderAyahs(); } };
+      r.readAsText(e.target.files[0]);
     }
-
     initApp();
   </script>
 </body>
