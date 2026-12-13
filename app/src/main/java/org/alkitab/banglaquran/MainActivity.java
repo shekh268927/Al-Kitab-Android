@@ -69,6 +69,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (getWindow() != null && getWindow().getDecorView() != null) { getWindow().getDecorView().setFitsSystemWindows(true); }
         getWindow().setStatusBarColor(Color.rgb(27, 67, 50));
         getWindow().setNavigationBarColor(Color.rgb(27, 67, 50));
 
