@@ -1,3022 +1,428 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<script>
-window.onerror = function(msg, url, line, col, err) {
-  document.body.innerHTML = "<div style=\"padding:20px;color:red;font-family:sans-serif;word-break:break-all;\"><h3>App Error:</h3><p>" + msg + "</p><p>Line: " + line + "</p></div>";
-};
-</script>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#1B4332" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Al-Kitab" />
-  <title>Al-Kitab – শব্দে শব্দে কুরআন অনুবাদ (বাংলা)</title>
-
-  <!-- Inline SVG App Icon & Dynamic PWA Manifest -->
-  <script>
-    (function () {
-      try {
-        var svgIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1B4332"/><stop offset="100%" stop-color="#2D6A4F"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><rect x="28" y="28" width="456" height="456" rx="90" fill="none" stroke="#D4AF37" stroke-width="10" stroke-opacity="0.65"/><path d="M256 150v212M128 330a14 14 0 0 1-14-14V146a14 14 0 0 1 14-14h72a56 56 0 0 1 56 56 56 56 0 0 1 56-56h72a14 14 0 0 1 14 14v170a14 14 0 0 1-14 14h-84a42 42 0 0 0-42 42 42 42 0 0 0-42-42z" fill="none" stroke="#F3E5AB" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-        var iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
-
-        var appleTouch = document.createElement('link');
-        appleTouch.rel = 'apple-touch-icon';
-        appleTouch.href = iconUrl;
-        document.head.appendChild(appleTouch);
-
-        var favicon = document.createElement('link');
-        favicon.rel = 'icon';
-        favicon.type = 'image/svg+xml';
-        favicon.href = iconUrl;
-        document.head.appendChild(favicon);
-
-        var manifest = {
-          name: 'Al-Kitab – শব্দে শব্দে কুরআন অনুবাদ',
-          short_name: 'Al-Kitab',
-          description: 'মূল আরবি থেকে শব্দে শব্দে বাংলা উচ্চারণ ও কুরআনিক অর্থ',
-          start_url: './',
-          scope: './',
-          display: 'standalone',
-          orientation: 'portrait-primary',
-          background_color: '#FAF8F5',
-          theme_color: '#1B4332',
-          icons: [
-            {
-              src: iconUrl,
-              sizes: '192x192 512x512',
-              type: 'image/svg+xml',
-              purpose: 'any maskable'
-            }
-          ]
-        };
-
-        var manifestLink = document.createElement('link');
-        manifestLink.rel = 'manifest';
-        manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
-        document.head.appendChild(manifestLink);
-      } catch (e) {}
-    })();
-  </script>
-
-  <!-- Offline Service Worker Registration (Active on HTTPS / Localhost) -->
-  <script>
-    (function () {
-      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-        var swCode = [
-          "const CACHE_NAME = 'al-kitab-pwa-v1';",
-          "const API_CACHE = 'al-kitab-api-v1';",
-          "self.addEventListener('install', (event) => {",
-          "  self.skipWaiting();",
-          "  event.waitUntil(",
-          "    caches.open(CACHE_NAME).then((cache) => cache.addAll([self.location.href]).catch(() => {}))",
-          "  );",
-          "});",
-          "self.addEventListener('activate', (event) => {",
-          "  event.waitUntil(self.clients.claim());",
-          "});",
-          "self.addEventListener('fetch', (event) => {",
-          "  const req = event.request;",
-          "  if (req.method !== 'GET') return;",
-          "  const url = new URL(req.url);",
-          "  if (url.hostname.includes('api.quran.com') || url.hostname.includes('api.alquran.cloud')) {",
-          "    event.respondWith(",
-          "      caches.open(API_CACHE).then((cache) =>",
-          "        fetch(req).then((res) => {",
-          "          if (res && res.ok) cache.put(req, res.clone());",
-          "          return res;",
-          "        }).catch(() => cache.match(req))",
-          "      )",
-          "    );",
-          "    return;",
-          "  }",
-          "  event.respondWith(",
-          "    caches.match(req).then((cached) => {",
-          "      const fetched = fetch(req).then((res) => {",
-          "        if (res && (res.ok || res.type === 'opaque')) {",
-          "          const copy = res.clone();",
-          "          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));",
-          "        }",
-          "        return res;",
-          "      }).catch(() => cached);",
-          "      return cached || fetched;",
-          "    })",
-          "  );",
-          "});"
-        ].join('\n');
-
-        try {
-          var swBlob = new Blob([swCode], { type: 'application/javascript' });
-          var swUrl = URL.createObjectURL(swBlob);
-          navigator.serviceWorker.register(swUrl).catch(function () {});
-        } catch (e) {}
-      }
-    })();
-  </script>
-
-  <!-- Prevent theme flash (FOUC) before React mounts -->
-  <script>
-    (function () {
-      try {
-        var saved = localStorage.getItem('al_kitab_theme_v1') || localStorage.getItem('alkitab_theme');
-        if (saved === 'dark') {
-          document.documentElement.classList.add('dark');
-        }
-      } catch (e) {}
-    })();
-  </script>
-
-  <!-- Google Fonts for Bengali & Quranic Arabic -->
-  
-  
-  
-
-  <!-- Tailwind CSS v4 Play CDN with class-based dark mode -->
-  <script src="lib/tailwind.js"></script>
-  <style type="text/tailwindcss">
-    @custom-variant dark (&:where(.dark, .dark *));
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Al-Kitab – বাংলা কুরআন</title>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8;
+      --accent: #10b981; --accent-dark: #059669; --border: #334155; --arabic: #fef08a;
+    }
+    body.light {
+      --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #475569;
+      --accent: #059669; --accent-dark: #047857; --border: #cbd5e1; --arabic: #065f46;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 70px; transition: 0.2s; }
+    header {
+      position: sticky; top: 0; z-index: 50; background: var(--card);
+      border-bottom: 1px solid var(--border); padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .brand { font-size: 18px; font-weight: 700; color: var(--accent); }
+    .controls { display: flex; gap: 6px; flex-wrap: wrap; }
+    button, select, input {
+      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 10px; font-size: 13px; outline: none;
+    }
+    button.primary { background: var(--accent); color: #fff; border: none; font-weight: 600; }
+    .container { max-width: 800px; margin: 0 auto; padding: 12px; }
+    .toolbar {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;
+      background: var(--card); padding: 10px; border-radius: 12px; border: 1px solid var(--border);
+    }
+    .toolbar input { grid-column: span 2; }
+    .status-bar {
+      font-size: 12px; color: var(--accent); margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .ayah-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; margin-bottom: 14px;
+    }
+    .ayah-head {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 10px;
+    }
+    .badge {
+      background: var(--accent); color: #fff; font-size: 12px; font-weight: 700;
+      padding: 3px 9px; border-radius: 99px;
+    }
+    .arabic-full {
+      font-size: 26px; line-height: 1.9; text-align: right; direction: rtl;
+      color: var(--arabic); margin-bottom: 12px; font-weight: 600;
+    }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 13px; }
+    th, td { border: 1px solid var(--border); padding: 7px 8px; text-align: left; }
+    th { background: rgba(16, 185, 129, 0.12); color: var(--accent); }
+    td.ar-cell { text-align: right; direction: rtl; font-size: 18px; color: var(--arabic); }
+    .editable { cursor: pointer; border-bottom: 1px dashed var(--muted); }
+    .full-tr {
+      background: rgba(148, 163, 184, 0.08); padding: 10px; border-radius: 8px;
+      font-size: 14px; line-height: 1.6;
+    }
+    .modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none;
+      align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .modal-box textarea {
+      width: 100%; min-height: 75px; background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 8px; font-size: 14px;
+    }
   </style>
-
-  <!-- React 18.3.1 UMD & Babel Standalone for zero-build browser execution -->
-  <script src="lib/react.min.js"></script>
-  <script src="lib/react-dom.min.js"></script>
-  <script src="lib/babel.min.js"></script>
 </head>
-<body class="antialiased">
-  <div id="root">
-    <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:'Hind Siliguri',sans-serif;background:#FAF8F5;color:#1B4332;padding:24px;text-align:center;">
-      <div>
-        <div style="font-size:22px;font-weight:700;margin-bottom:8px;">Al-Kitab লোড হচ্ছে...</div>
-        <div style="font-size:14px;opacity:0.8;">যদি স্ক্রিনটি লোড না হয়, তবে প্রথমবার রানটাইম স্ক্রিপ্টের জন্য ইন্টারনেট সংযোগ নিশ্চিত করুন।</div>
+<body>
+  <header>
+    <div class="brand">📖 Al-Kitab (আল-কিতাব)</div>
+    <div class="controls">
+      <button onclick="toggleTheme()">🌓 থিম</button>
+      <button onclick="exportBackup()">⬇️ ব্যাকআপ</button>
+      <button onclick="document.getElementById('impFile').click()">⬆️ রিস্টোর</button>
+      <input type="file" id="impFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="toolbar">
+      <select id="surahSelect" onchange="loadSurah(Number(this.value))"></select>
+      <button class="primary" onclick="syncAllOnline()">🔄 অনলাইন সিঙ্ক (১১৪ সুরা)</button>
+      <input type="text" id="searchInput" placeholder="আয়াত বা বাংলা অর্থ খুঁজুন..." oninput="renderAyahs()" />
+    </div>
+
+    <div class="status-bar">
+      <span id="saveStatus">✅ অফলাইন স্টোরেজ প্রস্তুত</span>
+      <span id="surahMeta"></span>
+    </div>
+
+    <div id="ayahList"></div>
+  </div>
+
+  <div class="modal" id="editModal">
+    <div class="modal-box">
+      <h3 id="modalTitle">অর্থ সম্পাদনা করুন</h3>
+      <label style="font-size:12px;color:var(--muted)">বাংলা উচ্চারণ:</label>
+      <textarea id="editPron"></textarea>
+      <label style="font-size:12px;color:var(--muted)">বাংলা অর্থ:</label>
+      <textarea id="editMean"></textarea>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button onclick="closeModal()">বাতিল</button>
+        <button class="primary" onclick="saveEdit()">সেভ করুন</button>
       </div>
     </div>
   </div>
 
-  <script type="text/babel" data-presets="env,react">
-    const { useState, useEffect, useMemo, useRef, useCallback } = React;
-
-    // =========================================================================
-    // ZERO-DEPENDENCY INLINE LUCIDE SVG ICONS (Works 100% offline & UMD-safe)
-    // =========================================================================
-    const IconBase = ({ className = 'w-5 h-5', children, ...props }) => (
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className={className}
-        aria-hidden="true"
-        {...props}
-      >
-        {children}
-      </svg>
-    );
-
-    const BookOpen = (p) => (
-      <IconBase {...p}>
-        <path d="M12 7v14" />
-        <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
-      </IconBase>
-    );
-    const Search = (p) => (
-      <IconBase {...p}>
-        <circle cx="11" cy="11" r="8" />
-        <path d="m21 21-4.3-4.3" />
-      </IconBase>
-    );
-    const Bookmark = (p) => (
-      <IconBase {...p}>
-        <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
-      </IconBase>
-    );
-    const Copy = (p) => (
-      <IconBase {...p}>
-        <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-      </IconBase>
-    );
-    const Check = (p) => (
-      <IconBase {...p}>
-        <path d="M20 6 9 17l-5-5" />
-      </IconBase>
-    );
-    const ChevronLeft = (p) => (
-      <IconBase {...p}>
-        <path d="m15 18-6-6 6-6" />
-      </IconBase>
-    );
-    const ChevronRight = (p) => (
-      <IconBase {...p}>
-        <path d="m9 18 6-6-6-6" />
-      </IconBase>
-    );
-    const Sun = (p) => (
-      <IconBase {...p}>
-        <circle cx="12" cy="12" r="4" />
-        <path d="M12 2v2" /><path d="M12 20v2" />
-        <path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
-        <path d="M2 12h2" /><path d="M20 12h2" />
-        <path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
-      </IconBase>
-    );
-    const Moon = (p) => (
-      <IconBase {...p}>
-        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-      </IconBase>
-    );
-    const Menu = (p) => (
-      <IconBase {...p}>
-        <line x1="4" x2="20" y1="12" y2="12" />
-        <line x1="4" x2="20" y1="6" y2="6" />
-        <line x1="4" x2="20" y1="18" y2="18" />
-      </IconBase>
-    );
-    const X = (p) => (
-      <IconBase {...p}>
-        <path d="M18 6 6 18" />
-        <path d="m6 6 12 12" />
-      </IconBase>
-    );
-    const LayoutGrid = (p) => (
-      <IconBase {...p}>
-        <rect width="7" height="7" x="3" y="3" rx="1" />
-        <rect width="7" height="7" x="14" y="3" rx="1" />
-        <rect width="7" height="7" x="14" y="14" rx="1" />
-        <rect width="7" height="7" x="3" y="14" rx="1" />
-      </IconBase>
-    );
-    const List = (p) => (
-      <IconBase {...p}>
-        <line x1="8" x2="21" y1="6" y2="6" />
-        <line x1="8" x2="21" y1="12" y2="12" />
-        <line x1="8" x2="21" y1="18" y2="18" />
-        <line x1="3" x2="3.01" y1="6" y2="6" />
-        <line x1="3" x2="3.01" y1="12" y2="12" />
-        <line x1="3" x2="3.01" y1="18" y2="18" />
-      </IconBase>
-    );
-    const Sparkles = (p) => (
-      <IconBase {...p}>
-        <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
-        <path d="M20 3v4" /><path d="M22 5h-4" />
-        <path d="M4 17v2" /><path d="M5 18H3" />
-      </IconBase>
-    );
-    const Info = (p) => (
-      <IconBase {...p}>
-        <circle cx="12" cy="12" r="10" />
-        <path d="M12 16v-4" />
-        <path d="M12 8h.01" />
-      </IconBase>
-    );
-    const Type = (p) => (
-      <IconBase {...p}>
-        <polyline points="4 7 4 4 20 4 20 7" />
-        <line x1="9" x2="15" y1="20" y2="20" />
-        <line x1="12" x2="12" y1="4" y2="20" />
-      </IconBase>
-    );
-    const RefreshCw = (p) => (
-      <IconBase {...p}>
-        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
-        <path d="M21 3v5h-5" />
-        <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
-        <path d="M8 16H3v5" />
-      </IconBase>
-    );
-    const ArrowUpRight = (p) => (
-      <IconBase {...p}>
-        <path d="M7 7h10v10" />
-        <path d="M7 17 17 7" />
-      </IconBase>
-    );
-    const Edit3 = (p) => (
-      <IconBase {...p}>
-        <path d="M12 20h9" />
-        <path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z" />
-      </IconBase>
-    );
-    const Save = (p) => (
-      <IconBase {...p}>
-        <path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" />
-        <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" />
-        <path d="M7 3v4a1 1 0 0 0 1 1h7" />
-      </IconBase>
-    );
-    const RotateCcw = (p) => (
-      <IconBase {...p}>
-        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-        <path d="M3 3v5h5" />
-      </IconBase>
-    );
-    const Download = (p) => (
-      <IconBase {...p}>
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-        <polyline points="7 10 12 15 17 10" />
-        <line x1="12" x2="12" y1="15" y2="3" />
-      </IconBase>
-    );
-    const Upload = (p) => (
-      <IconBase {...p}>
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-        <polyline points="17 8 12 3 7 8" />
-        <line x1="12" x2="12" y1="3" y2="15" />
-      </IconBase>
-    );
-    const AlertCircle = (p) => (
-      <IconBase {...p}>
-        <circle cx="12" cy="12" r="10" />
-        <line x1="12" x2="12" y1="8" y2="12" />
-        <line x1="12" x2="12.01" y1="16" y2="16" />
-      </IconBase>
-    );
-    const CheckCircle2 = (p) => (
-      <IconBase {...p}>
-        <circle cx="12" cy="12" r="10" />
-        <path d="m9 12 2 2 4-4" />
-      </IconBase>
-    );
-    const Smartphone = (p) => (
-      <IconBase {...p}>
-        <rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
-        <path d="M12 18h.01" />
-      </IconBase>
-    );
-
-    // =========================================================================
-    // STORAGE & DATA PERSISTENCE HELPERS
-    // =========================================================================
-    const PRIMARY_EDITS_KEY = 'al_kitab_custom_edits_v1';
-    const LEGACY_EDITS_KEYS = ['alkitab_custom_edits', 'al_kitab_edits'];
-    const FAVORITES_STORAGE_KEY = 'al_kitab_favorites_v1';
-    const THEME_STORAGE_KEY = 'al_kitab_theme_v1';
-
-    const safeStorageGet = (key, fallback) => {
-      try {
-        if (typeof window === 'undefined' || !window.localStorage) return fallback;
-        const raw = window.localStorage.getItem(key);
-        return raw !== null ? raw : fallback;
-      } catch {
-        return fallback;
-      }
-    };
-
-    const safeStorageSet = (key, value) => {
-      try {
-        if (typeof window === 'undefined' || !window.localStorage) return false;
-        window.localStorage.setItem(key, value);
-        return window.localStorage.getItem(key) === value;
-      } catch {
-        return false;
-      }
-    };
-
-    const normalizeCustomEditsMap = (rawMap) => {
-      if (!rawMap || typeof rawMap !== 'object' || Array.isArray(rawMap)) return {};
-      const normalized = {};
-
-      Object.entries(rawMap).forEach(([rawKey, entry]) => {
-        if (!entry || typeof entry !== 'object') return;
-        const keyMatch = String(rawKey).trim().match(/^(\d{1,3}):(\d{1,3})$/);
-        if (!keyMatch) return;
-
-        const canonicalKey = `${Number(keyMatch[1])}:${Number(keyMatch[2])}`;
-        const cleanWords = {};
-
-        if (entry.words && typeof entry.words === 'object') {
-          Object.entries(entry.words).forEach(([posKey, wVal]) => {
-            const posNum = Number(posKey);
-            if (!Number.isFinite(posNum) || posNum < 1 || !wVal || typeof wVal !== 'object') return;
-            const cleanWordEntry = {};
-            const trVal = wVal.tr !== undefined ? wVal.tr : wVal.pronunciation;
-            const bnVal = wVal.bn !== undefined ? wVal.bn : wVal.meaning;
-            if (typeof trVal === 'string') cleanWordEntry.tr = trVal;
-            if (typeof bnVal === 'string') cleanWordEntry.bn = bnVal;
-            if (typeof wVal.note === 'string') cleanWordEntry.note = wVal.note;
-            if (Object.keys(cleanWordEntry).length > 0) {
-              cleanWords[String(posNum)] = cleanWordEntry;
-            }
-          });
-        }
-
-        const ctxVal =
-          entry.translation !== undefined ? entry.translation : entry.contextualMeaning;
-
-        normalized[canonicalKey] = {
-          ...(typeof ctxVal === 'string' ? { translation: ctxVal } : {}),
-          words: cleanWords,
-          updatedAt: entry.updatedAt || new Date().toISOString()
-        };
-      });
-
-      return normalized;
-    };
-
-    const loadSavedEditsFromStorage = () => {
-      try {
-        if (typeof window === 'undefined' || !window.localStorage) return {};
-        let merged = {};
-        for (const key of [...LEGACY_EDITS_KEYS, PRIMARY_EDITS_KEY]) {
-          try {
-            const raw = window.localStorage.getItem(key);
-            if (!raw) continue;
-            const parsed = JSON.parse(raw);
-            merged = { ...merged, ...normalizeCustomEditsMap(parsed) };
-          } catch (error) {}
-        }
-        if (Object.keys(merged).length) {
-          const serialized = JSON.stringify(merged);
-          try { window.localStorage.setItem(PRIMARY_EDITS_KEY, serialized); } catch (error) {}
-        }
-        return merged;
-      } catch {
-        return {};
-      }
-    };
-
-    const saveEditsToStorage = (editsObject) => {
-      try {
-        if (typeof window === 'undefined' || !window.localStorage) {
-          return { ok: false, error: 'এই ব্রাউজারে localStorage উপলব্ধ নেই।' };
-        }
-        const normalized = normalizeCustomEditsMap(editsObject);
-        const serialized = JSON.stringify(normalized);
-        window.localStorage.setItem(PRIMARY_EDITS_KEY, serialized);
-        const verified = window.localStorage.getItem(PRIMARY_EDITS_KEY);
-        if (verified !== serialized) {
-          return { ok: false, error: 'সংরক্ষণের পর তথ্য যাচাই করা যায়নি।' };
-        }
-        try { window.localStorage.setItem('alkitab_custom_edits', serialized); } catch (error) {}
-        return { ok: true };
-      } catch (err) {
-        return {
-          ok: false,
-          error: err?.name === 'QuotaExceededError'
-            ? 'ব্রাউজারের স্টোরেজ পূর্ণ। আগে ব্যাকআপ ডাউনলোড করে জায়গা খালি করুন।'
-            : (err?.message || 'ব্রাউজার স্টোরেজে সংরক্ষণ করা যায়নি।')
-        };
-      }
-    };
-
-    const mergeAyahWithEdits = (surahNum, ayah, customEdits) => {
-      const key = `${surahNum}:${ayah.numberInSurah}`;
-      const editEntry = customEdits[key];
-      if (!editEntry) {
-        return { ...ayah, isEdited: false };
-      }
-
-      const mergedWords = ayah.words.map((w) => {
-        const wEdit = editEntry.words?.[String(w.position)];
-        if (!wEdit) return w;
-        return {
-          ...w,
-          pronunciation: wEdit.tr !== undefined ? wEdit.tr : w.pronunciation,
-          meaning: wEdit.bn !== undefined ? wEdit.bn : w.meaning,
-          note: wEdit.note !== undefined ? wEdit.note : w.note
-        };
-      });
-
-      return {
-        ...ayah,
-        contextualMeaning:
-          editEntry.translation !== undefined
-            ? editEntry.translation
-            : ayah.contextualMeaning,
-        words: mergedWords,
-        isEdited: true
-      };
-    };
-
-    const normalizeBengaliDigitsToAscii = (str = '') =>
-      String(str).replace(/[০-৯]/g, (d) => '০১২৩৪৫৬৭৮৯'.indexOf(d));
-
-    const toBengaliDigits = (num) => {
-      if (num === null || num === undefined) return '';
-      const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
-      return String(num).replace(/\d/g, (d) => bnDigits[parseInt(d, 10)]);
-    };
-
-    const COMPLETE_114_SURAHS = [
-      { number: 1, name: 'سُورَةُ ٱلْفَاتِحَةِ', englishName: 'Al-Faatiha', bengaliName: 'আল-ফাতিহা', numberOfAyahs: 7, revelationType: 'Meccan' },
-      { number: 2, name: 'سُورَةُ البَقَرَةِ', englishName: 'Al-Baqara', bengaliName: 'আল-বাকারা', numberOfAyahs: 286, revelationType: 'Medinan' },
-      { number: 3, name: 'سُورَةُ آلِ عِمۡرَانَ', englishName: 'Aal-i-Imraan', bengaliName: 'আলে ইমরান', numberOfAyahs: 200, revelationType: 'Medinan' },
-      { number: 4, name: 'سُورَةُ النِّسَاءِ', englishName: 'An-Nisaa', bengaliName: 'আন-নিসা', numberOfAyahs: 176, revelationType: 'Medinan' },
-      { number: 5, name: 'سُورَةُ المَائـِدَةِ', englishName: 'Al-Maaida', bengaliName: 'আল-মায়িদাহ', numberOfAyahs: 120, revelationType: 'Medinan' },
-      { number: 6, name: 'سُورَةُ الأَنۡعَامِ', englishName: 'Al-An’aam', bengaliName: 'আল-আনআম', numberOfAyahs: 165, revelationType: 'Meccan' },
-      { number: 7, name: 'سُورَةُ الأَعۡرَافِ', englishName: 'Al-A’raaf', bengaliName: 'আল-আরাফ', numberOfAyahs: 206, revelationType: 'Meccan' },
-      { number: 8, name: 'سُورَةُ الأَنفَالِ', englishName: 'Al-Anfaal', bengaliName: 'আল-আনফাল', numberOfAyahs: 75, revelationType: 'Medinan' },
-      { number: 9, name: 'سُورَةُ التَّوۡبَةِ', englishName: 'At-Tawba', bengaliName: 'আত-তাওবাহ', numberOfAyahs: 129, revelationType: 'Medinan' },
-      { number: 10, name: 'سُورَةُ يُونُسَ', englishName: 'Yunus', bengaliName: 'ইউনুস', numberOfAyahs: 109, revelationType: 'Meccan' },
-      { number: 11, name: 'سُورَةُ هُودٍ', englishName: 'Hud', bengaliName: 'হুদ', numberOfAyahs: 123, revelationType: 'Meccan' },
-      { number: 12, name: 'سُورَةُ يُوسُفَ', englishName: 'Yusuf', bengaliName: 'ইউসুফ', numberOfAyahs: 111, revelationType: 'Meccan' },
-      { number: 13, name: 'سُورَةُ الرَّعۡدِ', englishName: 'Ar-Ra’d', bengaliName: 'আর-রাদ', numberOfAyahs: 43, revelationType: 'Medinan' },
-      { number: 14, name: 'سُورَةُ إِبۡرَاهِيمَ', englishName: 'Ibrahim', bengaliName: 'ইবরাহিম', numberOfAyahs: 52, revelationType: 'Meccan' },
-      { number: 15, name: 'سُورَةُ الحِجۡرِ', englishName: 'Al-Hijr', bengaliName: 'আল-হিজর', numberOfAyahs: 99, revelationType: 'Meccan' },
-      { number: 16, name: 'سُورَةُ النَّحۡلِ', englishName: 'An-Nahl', bengaliName: 'আন-নাহল', numberOfAyahs: 128, revelationType: 'Meccan' },
-      { number: 17, name: 'سُورَةُ الإِسۡرَاءِ', englishName: 'Al-Israa', bengaliName: 'বনি ইসরাইল', numberOfAyahs: 111, revelationType: 'Meccan' },
-      { number: 18, name: 'سُورَةُ الكَهۡفِ', englishName: 'Al-Kahf', bengaliName: 'আল-কাহফ', numberOfAyahs: 110, revelationType: 'Meccan' },
-      { number: 19, name: 'سُورَةُ مَرۡيَمَ', englishName: 'Maryam', bengaliName: 'মারইয়াম', numberOfAyahs: 98, revelationType: 'Meccan' },
-      { number: 20, name: 'سُورَةُ طه', englishName: 'Taa-Haa', bengaliName: 'ত্বহা', numberOfAyahs: 135, revelationType: 'Meccan' },
-      { number: 21, name: 'سُورَةُ الأَنبِيَاءِ', englishName: 'Al-Anbiyaa', bengaliName: 'আল-আম্বিয়া', numberOfAyahs: 112, revelationType: 'Meccan' },
-      { number: 22, name: 'سُورَةُ الحَجِّ', englishName: 'Al-Hajj', bengaliName: 'আল-হাজ্জ', numberOfAyahs: 78, revelationType: 'Medinan' },
-      { number: 23, name: 'سُورَةُ المُؤۡمِنُونَ', englishName: 'Al-Muminoon', bengaliName: 'আল-মুমিনুন', numberOfAyahs: 118, revelationType: 'Meccan' },
-      { number: 24, name: 'سُورَةُ النُّورِ', englishName: 'An-Noor', bengaliName: 'আন-নূর', numberOfAyahs: 64, revelationType: 'Medinan' },
-      { number: 25, name: 'سُورَةُ الفُرۡقَانِ', englishName: 'Al-Furqaan', bengaliName: 'আল-ফুরকান', numberOfAyahs: 77, revelationType: 'Meccan' },
-      { number: 26, name: 'سُورَةُ الشُّعَرَاءِ', englishName: 'Ash-Shu’araa', bengaliName: 'আশ-শুআরা', numberOfAyahs: 227, revelationType: 'Meccan' },
-      { number: 27, name: 'سُورَةُ النَّمۡلِ', englishName: 'An-Naml', bengaliName: 'আন-নামল', numberOfAyahs: 93, revelationType: 'Meccan' },
-      { number: 28, name: 'سُورَةُ القَصَصِ', englishName: 'Al-Qasas', bengaliName: 'আল-কাসাস', numberOfAyahs: 88, revelationType: 'Meccan' },
-      { number: 29, name: 'سُورَةُ العَنكَبُوتِ', englishName: 'Al-Ankaboot', bengaliName: 'আল-আনকাবুত', numberOfAyahs: 69, revelationType: 'Meccan' },
-      { number: 30, name: 'سُورَةُ الرُّومِ', englishName: 'Ar-Room', bengaliName: 'আর-রূম', numberOfAyahs: 60, revelationType: 'Meccan' },
-      { number: 31, name: 'سُورَةُ لُقۡمَانَ', englishName: 'Luqman', bengaliName: 'লুকমান', numberOfAyahs: 34, revelationType: 'Meccan' },
-      { number: 32, name: 'سُورَةُ السَّجۡدَةِ', englishName: 'As-Sajda', bengaliName: 'আস-সাজদাহ', numberOfAyahs: 30, revelationType: 'Meccan' },
-      { number: 33, name: 'سُورَةُ الأَحۡزَابِ', englishName: 'Al-Ahzaab', bengaliName: 'আল-আহযাব', numberOfAyahs: 73, revelationType: 'Medinan' },
-      { number: 34, name: 'سُورَةُ سَبَإٍ', englishName: 'Saba', bengaliName: 'সাবা', numberOfAyahs: 54, revelationType: 'Meccan' },
-      { number: 35, name: 'سُورَةُ فَاطِرٍ', englishName: 'Faatir', bengaliName: 'ফাতির', numberOfAyahs: 45, revelationType: 'Meccan' },
-      { number: 36, name: 'سُورَةُ يسٓ', englishName: 'Yaseen', bengaliName: 'ইয়াসিন', numberOfAyahs: 83, revelationType: 'Meccan' },
-      { number: 37, name: 'سُورَةُ الصَّافَّاتِ', englishName: 'As-Saaffaat', bengaliName: 'আস-সাফফাত', numberOfAyahs: 182, revelationType: 'Meccan' },
-      { number: 38, name: 'سُورَةُ صٓ', englishName: 'Saad', bengaliName: 'সোয়াদ', numberOfAyahs: 88, revelationType: 'Meccan' },
-      { number: 39, name: 'سُورَةُ الزُّمَرِ', englishName: 'Az-Zumar', bengaliName: 'আয-যুমার', numberOfAyahs: 75, revelationType: 'Meccan' },
-      { number: 40, name: 'سُورَةُ غَافِرٍ', englishName: 'Ghafir', bengaliName: 'গাফির', numberOfAyahs: 85, revelationType: 'Meccan' },
-      { number: 41, name: 'سُورَةُ فُصِّلَتۡ', englishName: 'Fussilat', bengaliName: 'ফুসসিলাত', numberOfAyahs: 54, revelationType: 'Meccan' },
-      { number: 42, name: 'سُورَةُ الشُّورَىٰ', englishName: 'Ash-Shura', bengaliName: 'আশ-শূরা', numberOfAyahs: 53, revelationType: 'Meccan' },
-      { number: 43, name: 'سُورَةُ الزُّخۡرُفِ', englishName: 'Az-Zukhruf', bengaliName: 'আয-যুখরুফ', numberOfAyahs: 89, revelationType: 'Meccan' },
-      { number: 44, name: 'سُورَةُ الدُّخَانِ', englishName: 'Ad-Dukhaan', bengaliName: 'আদ-দুখান', numberOfAyahs: 59, revelationType: 'Meccan' },
-      { number: 45, name: 'سُورَةُ الجَاثِيَةِ', englishName: 'Al-Jaathiya', bengaliName: 'আল-জাসিয়াহ', numberOfAyahs: 37, revelationType: 'Meccan' },
-      { number: 46, name: 'سُورَةُ الأَحۡقَافِ', englishName: 'Al-Ahqaf', bengaliName: 'আল-আহকাফ', numberOfAyahs: 35, revelationType: 'Meccan' },
-      { number: 47, name: 'سُورَةُ مُحَمَّدٍ', englishName: 'Muhammad', bengaliName: 'মুহাম্মাদ', numberOfAyahs: 38, revelationType: 'Medinan' },
-      { number: 48, name: 'سُورَةُ الفَتۡحِ', englishName: 'Al-Fath', bengaliName: 'আল-ফাতহ', numberOfAyahs: 29, revelationType: 'Medinan' },
-      { number: 49, name: 'سُورَةُ الحُجُرَاتِ', englishName: 'Al-Hujuraat', bengaliName: 'আল-হুজুরাত', numberOfAyahs: 18, revelationType: 'Medinan' },
-      { number: 50, name: 'سُورَةُ قٓ', englishName: 'Qaaf', bengaliName: 'ক্বাফ', numberOfAyahs: 45, revelationType: 'Meccan' },
-      { number: 51, name: 'سُورَةُ الذَّارِيَاتِ', englishName: 'Adh-Dhaariyat', bengaliName: 'আয-যারিয়াত', numberOfAyahs: 60, revelationType: 'Meccan' },
-      { number: 52, name: 'سُورَةُ الطُّورِ', englishName: 'At-Tur', bengaliName: 'আত-তূর', numberOfAyahs: 49, revelationType: 'Meccan' },
-      { number: 53, name: 'سُورَةُ النَّجۡمِ', englishName: 'An-Najm', bengaliName: 'আন-নাজম', numberOfAyahs: 62, revelationType: 'Meccan' },
-      { number: 54, name: 'سُورَةُ القَمَرِ', englishName: 'Al-Qamar', bengaliName: 'আল-কামার', numberOfAyahs: 55, revelationType: 'Meccan' },
-      { number: 55, name: 'سُورَةُ الرَّحۡمَٰن', englishName: 'Ar-Rahmaan', bengaliName: 'আর-রহমান', numberOfAyahs: 78, revelationType: 'Medinan' },
-      { number: 56, name: 'سُورَةُ الوَاقِعَةِ', englishName: 'Al-Waaqia', bengaliName: 'আল-ওয়াকিয়াহ', numberOfAyahs: 96, revelationType: 'Meccan' },
-      { number: 57, name: 'سُورَةُ الحَدِيدِ', englishName: 'Al-Hadid', bengaliName: 'আল-হাদিদ', numberOfAyahs: 29, revelationType: 'Medinan' },
-      { number: 58, name: 'سُورَةُ المُجَادلَةِ', englishName: 'Al-Mujaadila', bengaliName: 'আল-মুজাদালাহ', numberOfAyahs: 22, revelationType: 'Medinan' },
-      { number: 59, name: 'سُورَةُ الحَشۡرِ', englishName: 'Al-Hashr', bengaliName: 'আল-হাশর', numberOfAyahs: 24, revelationType: 'Medinan' },
-      { number: 60, name: 'سُورَةُ المُمۡتَحنَةِ', englishName: 'Al-Mumtahana', bengaliName: 'আল-মুমতাহিনাহ', numberOfAyahs: 13, revelationType: 'Medinan' },
-      { number: 61, name: 'سُورَةُ الصَّفِّ', englishName: 'As-Saff', bengaliName: 'আস-সাফ', numberOfAyahs: 14, revelationType: 'Medinan' },
-      { number: 62, name: 'سُورَةُ الجُمُعَةِ', englishName: 'Al-Jumu’a', bengaliName: 'আল-জুমুআহ', numberOfAyahs: 11, revelationType: 'Medinan' },
-      { number: 63, name: 'سُورَةُ المُنَافِقُونَ', englishName: 'Al-Munaafiqoon', bengaliName: 'আল-মুনাফিকুন', numberOfAyahs: 11, revelationType: 'Medinan' },
-      { number: 64, name: 'سُورَةُ التَّغَابُنِ', englishName: 'At-Taghaabun', bengaliName: 'আত-তাগাবুন', numberOfAyahs: 18, revelationType: 'Medinan' },
-      { number: 65, name: 'سُورَةُ الطَّلَاقِ', englishName: 'At-Talaaq', bengaliName: 'আত-তালাক', numberOfAyahs: 12, revelationType: 'Medinan' },
-      { number: 66, name: 'سُورَةُ التَّحۡرِيمِ', englishName: 'At-Tahrim', bengaliName: 'আত-তাহরিম', numberOfAyahs: 12, revelationType: 'Medinan' },
-      { number: 67, name: 'سُورَةُ المُلۡكِ', englishName: 'Al-Mulk', bengaliName: 'আল-মুলক', numberOfAyahs: 30, revelationType: 'Meccan' },
-      { number: 68, name: 'سُورَةُ القَلَمِ', englishName: 'Al-Qalam', bengaliName: 'আল-কলম', numberOfAyahs: 52, revelationType: 'Meccan' },
-      { number: 69, name: 'سُورَةُ الحَاقَّةِ', englishName: 'Al-Haaqqa', bengaliName: 'আল-হাক্কাহ', numberOfAyahs: 52, revelationType: 'Meccan' },
-      { number: 70, name: 'سُورَةُ المَعَارِجِ', englishName: 'Al-Ma’aarij', bengaliName: 'আল-মাআরিজ', numberOfAyahs: 44, revelationType: 'Meccan' },
-      { number: 71, name: 'سُورَةُ نُوحٍ', englishName: 'Nooh', bengaliName: 'নূহ', numberOfAyahs: 28, revelationType: 'Meccan' },
-      { number: 72, name: 'سُورَةُ الجِنِّ', englishName: 'Al-Jinn', bengaliName: 'আল-জিন', numberOfAyahs: 28, revelationType: 'Meccan' },
-      { number: 73, name: 'سُورَةُ المُزَّمِّلِ', englishName: 'Al-Muzzammil', bengaliName: 'আল-মুযযাম্মিল', numberOfAyahs: 20, revelationType: 'Meccan' },
-      { number: 74, name: 'سُورَةُ المُدَّثِّرِ', englishName: 'Al-Muddaththir', bengaliName: 'আল-মুদ্দাসসির', numberOfAyahs: 56, revelationType: 'Meccan' },
-      { number: 75, name: 'سُورَةُ القِيَامَةِ', englishName: 'Al-Qiyaama', bengaliName: 'আল-কিয়ামাহ', numberOfAyahs: 40, revelationType: 'Meccan' },
-      { number: 76, name: 'سُورَةُ الإِنسَانِ', englishName: 'Al-Insaan', bengaliName: 'আল-ইনসান', numberOfAyahs: 31, revelationType: 'Medinan' },
-      { number: 77, name: 'سُورَةُ المُرۡسَلَاتِ', englishName: 'Al-Mursalaat', bengaliName: 'আল-মুরসালাত', numberOfAyahs: 50, revelationType: 'Meccan' },
-      { number: 78, name: 'سُورَةُ النَّبَإِ', englishName: 'An-Naba', bengaliName: 'আন-নাবা', numberOfAyahs: 40, revelationType: 'Meccan' },
-      { number: 79, name: 'سُورَةُ النَّازِعَاتِ', englishName: 'An-Naazi’aat', bengaliName: 'আন-নাযিয়াত', numberOfAyahs: 46, revelationType: 'Meccan' },
-      { number: 80, name: 'سُورَةُ عَبَسَ', englishName: 'Abasa', bengaliName: 'আবাসা', numberOfAyahs: 42, revelationType: 'Meccan' },
-      { number: 81, name: 'سُورَةُ التَّكۡوِيرِ', englishName: 'At-Takwir', bengaliName: 'আত-তাকভীর', numberOfAyahs: 29, revelationType: 'Meccan' },
-      { number: 82, name: 'سُورَةُ الانفِطَارِ', englishName: 'Al-Infitaar', bengaliName: 'আল-ইনফিতার', numberOfAyahs: 19, revelationType: 'Meccan' },
-      { number: 83, name: 'سُورَةُ المُطَفِّفِينَ', englishName: 'Al-Mutaffifin', bengaliName: 'আল-মুতাফফিফিন', numberOfAyahs: 36, revelationType: 'Meccan' },
-      { number: 84, name: 'سُورَةُ الانشِقَاقِ', englishName: 'Al-Inshiqaaq', bengaliName: 'আল-ইনশিকাক', numberOfAyahs: 25, revelationType: 'Meccan' },
-      { number: 85, name: 'سُورَةُ البُرُوجِ', englishName: 'Al-Burooj', bengaliName: 'আল-বুরুজ', numberOfAyahs: 22, revelationType: 'Meccan' },
-      { number: 86, name: 'سُورَةُ الطَّارِقِ', englishName: 'At-Taariq', bengaliName: 'আত-তারিক', numberOfAyahs: 17, revelationType: 'Meccan' },
-      { number: 87, name: 'سُورَةُ الأَعۡلَىٰ', englishName: 'Al-A’laa', bengaliName: 'আল-আলা', numberOfAyahs: 19, revelationType: 'Meccan' },
-      { number: 88, name: 'سُورَةُ الغَاشِيَةِ', englishName: 'Al-Ghaashiya', bengaliName: 'আল-গাশিয়াহ', numberOfAyahs: 26, revelationType: 'Meccan' },
-      { number: 89, name: 'سُورَةُ الفَجۡرِ', englishName: 'Al-Fajr', bengaliName: 'আল-ফাজর', numberOfAyahs: 30, revelationType: 'Meccan' },
-      { number: 90, name: 'سُورَةُ البَلَدِ', englishName: 'Al-Balad', bengaliName: 'আল-বালাদ', numberOfAyahs: 20, revelationType: 'Meccan' },
-      { number: 91, name: 'سُورَةُ الشَّمۡسِ', englishName: 'Ash-Shams', bengaliName: 'আশ-শামস', numberOfAyahs: 15, revelationType: 'Meccan' },
-      { number: 92, name: 'سُورَةُ اللَّيۡلِ', englishName: 'Al-Lail', bengaliName: 'আল-লাইল', numberOfAyahs: 21, revelationType: 'Meccan' },
-      { number: 93, name: 'سُورَةُ الضُّحَىٰ', englishName: 'Ad-Dhuhaa', bengaliName: 'আদ-দুহা', numberOfAyahs: 11, revelationType: 'Meccan' },
-      { number: 94, name: 'سُورَةُ الشَّرۡحِ', englishName: 'Ash-Sharh', bengaliName: 'আল-ইনশিরাহ', numberOfAyahs: 8, revelationType: 'Meccan' },
-      { number: 95, name: 'سُورَةُ التِّينِ', englishName: 'At-Tin', bengaliName: 'আত-তীন', numberOfAyahs: 8, revelationType: 'Meccan' },
-      { number: 96, name: 'سُورَةُ العَلَقِ', englishName: 'Al-Alaq', bengaliName: 'আল-আলাক', numberOfAyahs: 19, revelationType: 'Meccan' },
-      { number: 97, name: 'سُورَةُ القَدۡرِ', englishName: 'Al-Qadr', bengaliName: 'আল-কদর', numberOfAyahs: 5, revelationType: 'Meccan' },
-      { number: 98, name: 'سُورَةُ البَيِّنَةِ', englishName: 'Al-Bayyina', bengaliName: 'আল-বাইয়্যিনাহ', numberOfAyahs: 8, revelationType: 'Medinan' },
-      { number: 99, name: 'سُورَةُ الزَّلۡزَلَةِ', englishName: 'Az-Zalzala', bengaliName: 'আয-যিলযাল', numberOfAyahs: 8, revelationType: 'Medinan' },
-      { number: 100, name: 'سُورَةُ العَادِيَاتِ', englishName: 'Al-Aadiyaat', bengaliName: 'আল-আদিয়াত', numberOfAyahs: 11, revelationType: 'Meccan' },
-      { number: 101, name: 'سُورَةُ القَارِعَةِ', englishName: 'Al-Qaari’a', bengaliName: 'আল-কারিআহ', numberOfAyahs: 11, revelationType: 'Meccan' },
-      { number: 102, name: 'سُورَةُ التَّكَاثُرِ', englishName: 'At-Takaathur', bengaliName: 'আত-তাকাসুর', numberOfAyahs: 8, revelationType: 'Meccan' },
-      { number: 103, name: 'سُورَةُ العَصۡرِ', englishName: 'Al-Asr', bengaliName: 'আল-আসর', numberOfAyahs: 3, revelationType: 'Meccan' },
-      { number: 104, name: 'سُورَةُ الهُمَزَةِ', englishName: 'Al-Humaza', bengaliName: 'আল-হুমাযাহ', numberOfAyahs: 9, revelationType: 'Meccan' },
-      { number: 105, name: 'سُورَةُ الفِيلِ', englishName: 'Al-Fil', bengaliName: 'আল-ফীল', numberOfAyahs: 5, revelationType: 'Meccan' },
-      { number: 106, name: 'سُورَةُ قُرَيۡشٍ', englishName: 'Quraish', bengaliName: 'কুরাইশ', numberOfAyahs: 4, revelationType: 'Meccan' },
-      { number: 107, name: 'سُورَةُ المَاعُونِ', englishName: 'Al-Maa’un', bengaliName: 'আল-মাউন', numberOfAyahs: 7, revelationType: 'Meccan' },
-      { number: 108, name: 'سُورَةُ الكَوۡثَرِ', englishName: 'Al-Kawthar', bengaliName: 'আল-কাউসার', numberOfAyahs: 3, revelationType: 'Meccan' },
-      { number: 109, name: 'سُورَةُ الكَافِرُونَ', englishName: 'Al-Kaafiroon', bengaliName: 'আল-কাফিরুন', numberOfAyahs: 6, revelationType: 'Meccan' },
-      { number: 110, name: 'سُورَةُ النَّصۡرِ', englishName: 'An-Nasr', bengaliName: 'আন-নাসর', numberOfAyahs: 3, revelationType: 'Medinan' },
-      { number: 111, name: 'سُورَةُ المَسَدِ', englishName: 'Al-Masad', bengaliName: 'আল-লাহাব', numberOfAyahs: 5, revelationType: 'Meccan' },
-      { number: 112, name: 'سُورَةُ الإِخْلَاصِ', englishName: 'Al-Ikhlaas', bengaliName: 'আল-ইখলাস', numberOfAyahs: 4, revelationType: 'Meccan' },
-      { number: 113, name: 'سُورَةُ الفَلَقِ', englishName: 'Al-Falaq', bengaliName: 'আল-ফালাক', numberOfAyahs: 5, revelationType: 'Meccan' },
-      { number: 114, name: 'سُورَةُ النَّاسِ', englishName: 'An-Naas', bengaliName: 'আন-নাস', numberOfAyahs: 6, revelationType: 'Meccan' }
+  <script>
+    const SURAH_NAMES = [
+      "১. আল-ফাতিহা", "২. আল-বাকারা", "৩. আলে ইমরান", "৪. আন-নিসা", "৫. আল-মায়িদাহ",
+      "৬. আল-আনআম", "৭. আল-আরাফ", "৮. আল-আনফাল", "৯. আত-তাওবাহ", "১০. ইউনুস",
+      "১১. হুদ", "১২. ইউসুফ", "১৩. আর-রাদ", "১৪. ইবরাহীম", "১৫. আল-হিজর",
+      "১৬. আন-নাহল", "১৭. বনী ইসরাঈল", "১৮. আল-কাহফ", "১৯. মারইয়াম", "২০. ত্বা-হা",
+      "২১. আল-আম্বিয়া", "২২. আল-হাজ্জ", "২৩. আল-মুমিনূন", "২৪. আন-নূর", "২৫. আল-ফুরকান",
+      "২৬. আশ-শুআরা", "২৭. আন-নামল", "২৮. আল-কাসাস", "২৯. আল-আনকাবূত", "৩০. আর-রূম",
+      "৩১. লুকমান", "৩২. আস-সাজদাহ", "৩৩. আল-আহযাব", "৩৪. সাবা", "৩৫. ফাতির",
+      "৩৬. ইয়াসীন", "৩৭. আস-সাফফাত", "৩৮. ছোয়াদ", "৩৯. আয-যুমার", "৪০. গাফির",
+      "৪১. হা-মীম সাজদাহ", "৪২. আশ-শূরা", "৪৩. আয-যুখরুফ", "৪৪. আদ-দুখান", "৪৫. আল-জাসিয়াহ",
+      "৪৬. আল-আহকাফ", "৪৭. মুহাম্মাদ", "৪৮. আল-ফাতহ", "৪৯. আল-হুজুরাত", "৫০. ক্বাফ",
+      "৫১. আয-যারিয়াত", "৫২. আত-তূর", "৫৩. আন-নাজম", "৫৪. আল-কামার", "৫৫. আর-রাহমান",
+      "৫৬. আল-ওয়াকিয়াহ", "৫৭. আল-হাদীদ", "৫৮. আল-মুজাদালাহ", "৫৯. আল-হাশর", "৬০. আল-মুমতাহিনাহ",
+      "৬১. আস-সাফ", "৬২. আল-জুমুআহ", "৬৩. আল-মুনাফিকূন", "৬৪. আত-তাগাবুন", "৬৫. আত-তালাক",
+      "৬৬. আত-তাহরীম", "৬৭. আল-মুলক", "৬৮. আল-কলম", "৬৯. আল-হাক্কাহ", "৭০. আল-মাআরিজ",
+      "৭১. নূহ", "৭২. আল-জিন", "৭৩. আল-মুযযাম্মিল", "৭৪. আল-মুদ্দাসসির", "৭৫. আল-কিয়ামাহ",
+      "৭৬. আদ-দাহর", "৭৭. আল-মুরসালাত", "৭৮. আন-নাবা", "৭৯. আন-নাযিআত", "৮০. আবাসা",
+      "৮১. আত-তাকভীর", "৮২. আল-ইনফিতার", "৮৩. আল-মুতাফফিফীন", "৮৪. আল-ইনশিকাক", "৮৫. আল-বুরূজ",
+      "৮৬. আত-তারিক", "৮৭. আল-আলা", "৮৮. আল-গাশিয়াহ", "৮৯. আল-ফাজর", "৯০. আল-বালাদ",
+      "৯১. আশ-শামস", "৯২. আল-লাইল", "৯৩. আদ-দুহা", "৯৪. আল-ইনশিরাহ", "৯৫. আত-তীন",
+      "৯৬. আল-আলাক", "৯৭. আল-কদর", "৯৮. আল-বাইয়্যিনাহ", "৯৯. আয-যিলযাল", "১০০. আল-আদিয়াত",
+      "১০১. আল-কারিআহ", "১০২. আত-তাকাসুর", "১০৩. আল-আসর", "১০৪. আল-হুমাযাহ", "১০৫. আল-ফীল",
+      "১০৬. কুরাইশ", "১০৭. আল-মাঊন", "১০৮. আল-কাওসার", "১০৯. আল-কাফিরূন", "১১০. আন-নাসর",
+      "১১১. আল-লাহাব", "১১২. আল-ইখলাস", "১১৩. আল-ফালাক", "১১৪. আন-নাস"
     ];
 
-    function arabicToBengaliPhonetic(arabicWord = '', latinHint = '') {
-      if (!arabicWord && !latinHint) return '';
-
-      const clean = arabicWord
-        .replace(/[ۖ-ۭؕ-ؚۥۦ]/g, '')
-        .trim();
-
-      const frequentMap = {
-        'بِسْمِ': 'বিসমি',
-        'ٱللَّهِ': 'আল্লাহি',
-        'اللَّهِ': 'আল্লাহি',
-        'ٱلرَّحْمَـٰنِ': 'আর-রাহমানি',
-        'الرَّحْمَٰنِ': 'আর-রাহমানি',
-        'ٱلرَّحِيمِ': 'আর-রাহীমি',
-        'الرَّحِيمِ': 'আর-রাহীমি',
-        'ٱلْحَمْدُ': 'আলহামদু',
-        'لِلَّهِ': 'লিল্লাহি',
-        'رَبِّ': 'রাব্বি',
-        'ٱلْعَـٰلَمِينَ': 'আল-আলামীনা',
-        'مَـٰلِكِ': 'মালিকি',
-        'يَوْمِ': 'ইয়াওমি',
-        'ٱلدِّينِ': 'আদ-দীনি',
-        'إِيَّاكَ': 'ইয়্যাকা',
-        'نَعْبُدُ': 'না’বুদু',
-        'وَإِيَّاكَ': 'ওয়া ইয়্যাকা',
-        'نَسْتَعِينُ': 'নাসতাঈনু',
-        'ٱهْدِنَا': 'ইহদিনা',
-        'ٱلصِّرَٰطَ': 'আস-সিরাতা',
-        'ٱلْمُسْتَقِيمَ': 'আল-মুস্তাকীমা',
-        'صِرَٰطَ': 'সিরাতা',
-        'ٱلَّذِينَ': 'আল্লাযীনা',
-        'أَنْعَمْتَ': 'আনআমতা',
-        'عَلَيْهِمْ': 'আলাইহিম',
-        'غَيْرِ': 'গাইরি',
-        'ٱلْمَغْضُوبِ': 'আল-মাগদূবি',
-        'وَلَا': 'ওয়া লা',
-        'ٱلضَّآلِّينَ': 'আদ-দোয়াল্লীনা',
-        'قُلْ': 'কুল',
-        'هُوَ': 'হুওয়া',
-        'ٱللَّهُ': 'আল্লাহু',
-        'اللَّهُ': 'আল্লাহু',
-        'أَحَدٌ': 'আহাদুন',
-        'ٱلصَّمَدُ': 'আস-সামাদু',
-        'لَمْ': 'লাম',
-        'يَلِدْ': 'ইয়ালিদ',
-        'يُولَدْ': 'ইয়ূলাদ',
-        'يَكُن': 'ইয়াকুন',
-        'لَّهُۥ': 'লাহু',
-        'كُفُوًا': 'কুফুওয়ান',
-        'مِن': 'মিন',
-        'فِي': 'ফী',
-        'عَلَى': 'আলা',
-        'إِلَى': 'ইলা',
-        'مَا': 'মা',
-        'لَا': 'লা',
-        'إِنَّ': 'ইন্না',
-        'أَنَّ': 'আন্না',
-        'وَمَا': 'ওয়া মা',
-        'بِمَا': 'বিমা',
-        'ذَٰلِكَ': 'যালিকা',
-        'ٱلْكِتَـٰبُ': 'আল-কিতাবু',
-        'رَيْبَ': 'রাইবা',
-        'فِيهِ': 'ফীহি',
-        'هُدًى': 'হুদান',
-        'لِّلْمُتَّقِينَ': 'লিল-মুত্তাকীনা'
-      };
-
-      if (frequentMap[clean]) return frequentMap[clean];
-
-      if (latinHint && latinHint.trim().length > 0) {
-        let s = latinHint.toLowerCase().trim();
-        s = s
-          .replace(/^al-/g, 'আল-')
-          .replace(/[ʿʾ'‘’`]/g, '’')
-          .replace(/dh/g, 'য')
-          .replace(/th/g, 'ছ')
-          .replace(/sh/g, 'শ')
-          .replace(/kh/g, 'খ')
-          .replace(/gh/g, 'গ')
-          .replace(/aa|ā/g, 'আ')
-          .replace(/ee|ī/g, 'ঈ')
-          .replace(/oo|ū/g, 'ঊ')
-          .replace(/aw|au/g, 'আও')
-          .replace(/ay|ai/g, 'আই')
-          .replace(/b/g, 'ব')
-          .replace(/t/g, 'ত')
-          .replace(/j/g, 'জ')
-          .replace(/ḥ|h/g, 'হ')
-          .replace(/d/g, 'দ')
-          .replace(/r/g, 'র')
-          .replace(/z/g, 'য')
-          .replace(/s/g, 'স')
-          .replace(/ṣ/g, 'স')
-          .replace(/ḍ/g, 'দ')
-          .replace(/ṭ/g, 'ত')
-          .replace(/ẓ/g, 'য')
-          .replace(/f/g, 'ফ')
-          .replace(/q/g, 'ক্ব')
-          .replace(/k/g, 'ক')
-          .replace(/l/g, 'ল')
-          .replace(/m/g, 'ম')
-          .replace(/n/g, 'ন')
-          .replace(/w/g, 'ও')
-          .replace(/y/g, 'ইয়')
-          .replace(/a/g, 'া')
-          .replace(/i/g, 'ি')
-          .replace(/u/g, 'ু');
-
-        s = s
-          .replace(/^া/, 'আ')
-          .replace(/^ি/, 'ই')
-          .replace(/^ু/, 'উ')
-          .replace(/([’\-])া/g, '$1আ')
-          .replace(/([’\-])ি/g, '$1ই')
-          .replace(/([’\-])ু/g, '$1উ');
-
-        return s;
+    const DEFAULT_SURAH_1 = [
+      {
+        num: 1,
+        ar: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
+        tr: "পরম করুণাময় অসীম দয়ালু আল্লাহর নামে (শুরু করছি)।",
+        words: [
+          { ar: "بِسْمِ", pr: "বিসমি", mn: "নামে" },
+          { ar: "اللَّهِ", pr: "আল্লাহি", mn: "আল্লাহর" },
+          { ar: "الرَّحْمَٰنِ", pr: "আর-রাহমানি", mn: "পরম করুণাময়" },
+          { ar: "الرَّحِيمِ", pr: "আর-রাহীমি", mn: "অসীম দয়ালু" }
+        ]
+      },
+      {
+        num: 2,
+        ar: "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
+        tr: "সমস্ত প্রশংসা জগতসমূহের প্রতিপালক আল্লাহর জন্য।",
+        words: [
+          { ar: "الْحَمْدُ", pr: "আলহামদু", mn: "সমস্ত প্রশংসা" },
+          { ar: "لِلَّهِ", pr: "লিল্লাহি", mn: "আল্লাহর জন্য" },
+          { ar: "رَبِّ", pr: "রাব্বি", mn: "প্রতিপালক" },
+          { ar: "الْعَالَمِينَ", pr: "আল-আলামীন", mn: "জগতসমূহের" }
+        ]
+      },
+      {
+        num: 3,
+        ar: "الرَّحْمَٰنِ الرَّحِيمِ",
+        tr: "যিনি পরম করুণাময়, অসীম দয়ালু।",
+        words: [
+          { ar: "الرَّحْمَٰنِ", pr: "আর-রাহমানি", mn: "পরম করুণাময়" },
+          { ar: "الرَّحِيمِ", pr: "আর-রাহীমি", mn: "অসীম দয়ালু" }
+        ]
+      },
+      {
+        num: 4,
+        ar: "مَالِكِ يَوْمِ الدِّينِ",
+        tr: "বিচার দিবসের মালিক।",
+        words: [
+          { ar: "مَالِكِ", pr: "মালিকি", mn: "মালিক" },
+          { ar: "يَوْمِ", pr: "ইয়াওমি", mn: "দিবসের" },
+          { ar: "الدِّينِ", pr: "আদ-দীন", mn: "বিচার বা প্রতিদান" }
+        ]
+      },
+      {
+        num: 5,
+        ar: "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",
+        tr: "আমরা একমাত্র তোমারই ইবাদত করি এবং একমাত্র তোমারই সাহায্য প্রার্থনা করি।",
+        words: [
+          { ar: "إِيَّاكَ", pr: "ইয়্যাকা", mn: "একমাত্র তোমারই" },
+          { ar: "نَعْبُدُ", pr: "নাবুদু", mn: "আমরা ইবাদত করি" },
+          { ar: "وَإِيَّاكَ", pr: "ওয়া ইয়্যাকা", mn: "এবং একমাত্র তোমারই" },
+          { ar: "نَسْتَعِينُ", pr: "নাসতাঈন", mn: "আমরা সাহায্য চাই" }
+        ]
+      },
+      {
+        num: 6,
+        ar: "اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ",
+        tr: "আমাদেরকে সরল-সঠিক পথ দেখাও।",
+        words: [
+          { ar: "اهْدِنَا", pr: "ইহদিনা", mn: "আমাদের পথ দেখাও" },
+          { ar: "الصِّرَاطَ", pr: "আস-সিরাতা", mn: "পথ" },
+          { ar: "الْمُسْتَقِيمَ", pr: "আল-মুস্তাকীম", mn: "সরল-সঠিক" }
+        ]
+      },
+      {
+        num: 7,
+        ar: "صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ",
+        tr: "তাদের পথ, যাদেরকে তুমি অনুগ্রহ দান করেছ; তাদের পথ নয়, যাদের প্রতি গযব বর্ষিত হয়েছে এবং যারা পথভ্রষ্ট হয়েছে।",
+        words: [
+          { ar: "صِرَاطَ", pr: "সিরাতা", mn: "পথ" },
+          { ar: "الَّذِينَ", pr: "আল্লাযীনা", mn: "যাদেরকে" },
+          { ar: "أَنْعَمْتَ", pr: "আনআমতা", mn: "তুমি অনুগ্রহ করেছ" },
+          { ar: "عَلَيْهِمْ", pr: "আলাইহিম", mn: "তাদের ওপর" },
+          { ar: "غَيْرِ", pr: "গাইরি", mn: "তারা ব্যতীত" },
+          { ar: "الْمَغْضُوبِ", pr: "আল-মাগদূবি", mn: "গযবপ্রাপ্ত" },
+          { ar: "عَلَيْهِمْ", pr: "আলাইহিম", mn: "তাদের ওপর" },
+          { ar: "وَلَا", pr: "ওয়া লা", mn: "এবং নয়" },
+          { ar: "الضَّالِّينَ", pr: "আদ-দাল্লীন", mn: "পথভ্রষ্টরা" }
+        ]
       }
+    ];
 
-      const charMap = {
-        'ا': 'আ', 'أ': 'আ', 'إ': 'ই', 'آ': 'আ', 'ٱ': 'আ',
-        'ب': 'ব', 'ت': 'ত', 'ث': 'ছ', 'ج': 'জ', 'ح': 'হ', 'خ': 'খ',
-        'د': 'দ', 'ذ': 'য', 'ر': 'র', 'ز': 'য', 'س': 'স', 'ش': 'শ',
-        'ص': 'স', 'ض': 'দ', 'ط': 'ত', 'ظ': 'য', 'ع': 'আ’', 'غ': 'গ',
-        'ف': 'ফ', 'ق': 'ক্ব', 'ك': 'ক', 'ل': 'ল', 'م': 'ম',
-        'ن': 'ন', 'ه': 'হ', 'ة': 'হ', 'و': 'ও', 'ي': 'ইয়', 'ى': 'আ',
-        'ئ': 'ই', 'ؤ': 'উ', 'ء': '’',
-        'َ': 'া', 'ِ': 'ি', 'ُ': 'ু', 'ً': 'ান', 'ٍ': 'িন', 'ٌ': 'ুন',
-        'ْ': '', 'ّ': '', 'ٰ': 'া'
-      };
+    const STORAGE_KEY = "alkitab_offline_db_v1";
+    let db = {};
+    let currentSurah = 1;
+    let editTarget = null;
 
-      let out = '';
-      for (let i = 0; i < clean.length; i++) {
-        const ch = clean[i];
-        if (charMap[ch] !== undefined) {
-          out += charMap[ch];
-        }
-      }
-      return out.replace(/^া/, 'আ').replace(/^ি/, 'ই').replace(/^ু/, 'উ') || clean;
+    function toBnNum(n) {
+      const d = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+      return String(n).replace(/\d/g, x => d[x]);
     }
 
-    const VERIFIED_OFFLINE_SURAHS = {
-      1: {
-        number: 1,
-        name: 'سُورَةُ ٱلْفَاتِحَةِ',
-        englishName: 'Al-Faatiha',
-        bengaliName: 'আল-ফাতিহা',
-        revelationType: 'Meccan',
-        numberOfAyahs: 7,
-        ayahs: [
-          {
-            numberInSurah: 1,
-            arabic: 'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ',
-            contextualMeaning: 'পরম করুণাময় ও অসীম দয়ালু আল্লাহর নামে (শুরু করছি)।',
-            words: [
-              { position: 1, arabic: 'بِسْمِ', pronunciation: 'বিসমি', meaning: 'নামে (বি = দ্বারা/নামে + ইসম = নাম)', note: '‘বি’ ও ‘ইসম’ শব্দের সমন্বয়।' },
-              { position: 2, arabic: 'ٱللَّهِ', pronunciation: 'আল্লাহি', meaning: 'আল্লাহর', note: 'স্রষ্টার একক ও অনন্য সত্তাগত নাম।' },
-              { position: 3, arabic: 'ٱلرَّحْمَـٰنِ', pronunciation: 'আর-রাহমানি', meaning: 'পরম করুণাময়', note: 'যাঁর করুণা সকল সৃষ্টির ওপর ব্যাপকভাবে পরিব্যাপ্ত।' },
-              { position: 4, arabic: 'ٱلرَّحِيمِ', pronunciation: 'আর-রাহীমি', meaning: 'অসীম দয়ালু', note: 'যাঁর দয়া চিরস্থায়ী ও বিশেষভাবে প্রবহমান।' }
-            ]
-          },
-          {
-            numberInSurah: 2,
-            arabic: 'ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَـٰلَمِينَ',
-            contextualMeaning: 'সকল প্রশংসা ও কৃতজ্ঞতা কেবল আল্লাহরই জন্য, যিনি সকল জগতের প্রতিপালক।',
-            words: [
-              { position: 1, arabic: 'ٱلْحَمْدُ', pronunciation: 'আলহামদু', meaning: 'সকল প্রশংসা ও কৃতজ্ঞতা', note: '‘আল’ দ্বারা সমগ্রতা বোঝায়—অর্থাৎ যাবতীয় প্রশংসা।' },
-              { position: 2, arabic: 'لِلَّهِ', pronunciation: 'লিল্লাহি', meaning: 'আল্লাহর জন্য' },
-              { position: 3, arabic: 'رَبِّ', pronunciation: 'রাব্বি', meaning: 'প্রতিপালক / রব', note: 'যিনি সৃষ্টি করেন, লালন-পালন করেন এবং পূর্ণতার দিকে পরিচালিত করেন।' },
-              { position: 4, arabic: 'ٱلْعَـٰلَمِينَ', pronunciation: 'আল-আলামীনা', meaning: 'সকল জগতের / সৃষ্টিজগতের' }
-            ]
-          },
-          {
-            numberInSurah: 3,
-            arabic: 'ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ',
-            contextualMeaning: 'যিনি পরম করুণাময়, অসীম দয়ালু।',
-            words: [
-              { position: 1, arabic: 'ٱلرَّحْمَـٰنِ', pronunciation: 'আর-রাহমানি', meaning: 'পরম করুণাময়' },
-              { position: 2, arabic: 'ٱلرَّحِيمِ', pronunciation: 'আর-রাহীমি', meaning: 'অসীম দয়ালু' }
-            ]
-          },
-          {
-            numberInSurah: 4,
-            arabic: 'مَـٰلِكِ يَوْمِ ٱلدِّينِ',
-            contextualMeaning: 'যিনি প্রতিদান দিবসের মালিক (অধিপতি)।',
-            words: [
-              { position: 1, arabic: 'مَـٰلِكِ', pronunciation: 'মালিকি', meaning: 'মালিক / অধিপতি', note: 'কিরাত ভেদে ‘মালিকি’ (অধিপতি) ও ‘মা-লিকি’ (স্বত্বাধিকারী) উভয় অর্থই কুরআনে সমর্থিত।' },
-              { position: 2, arabic: 'يَوْمِ', pronunciation: 'ইয়াওমি', meaning: 'দিবসের / দিনের' },
-              { position: 3, arabic: 'ٱلدِّينِ', pronunciation: 'আদ-দীনি', meaning: 'প্রতিদান / বিচারের', note: 'কুরআনের অন্যান্য আয়াতে (৮২:১৭-১৯) ‘ইয়াওমুদ-দীন’ অর্থ কর্মফল ও বিচার দিবস।' }
-            ]
-          },
-          {
-            numberInSurah: 5,
-            arabic: 'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ',
-            contextualMeaning: 'আমরা কেবল আপনারই ইবাদত (দাসত্ব) করি এবং কেবল আপনারই নিকট সাহায্য প্রার্থনা করি।',
-            words: [
-              { position: 1, arabic: 'إِيَّاكَ', pronunciation: 'ইয়্যাকা', meaning: 'কেবল আপনারই' },
-              { position: 2, arabic: 'نَعْبُدُ', pronunciation: 'না’বুদু', meaning: 'আমরা ইবাদত করি / দাসত্ব করি' },
-              { position: 3, arabic: 'وَإِيَّاكَ', pronunciation: 'ওয়া ইয়্যাকা', meaning: 'এবং কেবল আপনারই নিকট' },
-              { position: 4, arabic: 'نَسْتَعِينُ', pronunciation: 'নাসতাঈনু', meaning: 'আমরা সাহায্য চাই' }
-            ]
-          },
-          {
-            numberInSurah: 6,
-            arabic: 'ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ',
-            contextualMeaning: 'আমাদেরকে সরল-সঠিক পথে পরিচালিত করুন।',
-            words: [
-              { position: 1, arabic: 'ٱهْدِنَا', pronunciation: 'ইহদিনা', meaning: 'আমাদেরকে পথ দেখান / পরিচালিত করুন' },
-              { position: 2, arabic: 'ٱلصِّرَٰطَ', pronunciation: 'আস-সিরাতা', meaning: 'পথ / রাস্তা' },
-              { position: 3, arabic: 'ٱلْمُسْتَقِيمَ', pronunciation: 'আল-মুস্তাকীমা', meaning: 'সরল / সুদৃঢ় / সঠিক' }
-            ]
-          },
-          {
-            numberInSurah: 7,
-            arabic: 'صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ',
-            contextualMeaning: 'তাদের পথ, যাদেরকে আপনি অনুগ্রহ দান করেছেন; তাদের পথ নয় যাদের ওপর ক্রোধ পতিত হয়েছে এবং যারা পথভ্রষ্ট হয়েছে।',
-            words: [
-              { position: 1, arabic: 'صِرَٰطَ', pronunciation: 'সিরাতা', meaning: 'পথ' },
-              { position: 2, arabic: 'ٱلَّذِينَ', pronunciation: 'আল্লাযীনা', meaning: 'যাদেরকে' },
-              { position: 3, arabic: 'أَنْعَمْتَ', pronunciation: 'আনআমতা', meaning: 'আপনি অনুগ্রহ করেছেন' },
-              { position: 4, arabic: 'عَلَيْهِمْ', pronunciation: 'আলাইহিম', meaning: 'তাদের ওপর' },
-              { position: 5, arabic: 'غَيْرِ', pronunciation: 'গাইরি', meaning: 'তাদের নয় / ব্যতীত' },
-              { position: 6, arabic: 'ٱلْمَغْضُوبِ', pronunciation: 'আল-মাগদূবি', meaning: 'ক্রোধপ্রাপ্তদের' },
-              { position: 7, arabic: 'عَلَيْهِمْ', pronunciation: 'আলাইহিম', meaning: 'তাদের ওপর' },
-              { position: 8, arabic: 'وَلَا', pronunciation: 'ওয়া লা', meaning: 'এবং না' },
-              { position: 9, arabic: 'ٱلضَّآلِّينَ', pronunciation: 'আদ-দোয়াল্লীনা', meaning: 'পথভ্রষ্টদের' }
-            ]
-          }
-        ]
-      },
-      112: {
-        number: 112,
-        name: 'سُورَةُ ٱلْإِخْلَاصِ',
-        englishName: 'Al-Ikhlaas',
-        bengaliName: 'আল-ইখলাস',
-        revelationType: 'Meccan',
-        numberOfAyahs: 4,
-        ayahs: [
-          {
-            numberInSurah: 1,
-            arabic: 'قُلْ هُوَ ٱللَّهُ أَحَدٌ',
-            contextualMeaning: 'বলুন, তিনি আল্লাহ, এক ও অদ্বিতীয়।',
-            words: [
-              { position: 1, arabic: 'قُلْ', pronunciation: 'কুল', meaning: 'বলুন / ঘোষণা করুন' },
-              { position: 2, arabic: 'هُوَ', pronunciation: 'হুওয়া', meaning: 'তিনি' },
-              { position: 3, arabic: 'ٱللَّهُ', pronunciation: 'আল্লাহু', meaning: 'আল্লাহ' },
-              { position: 4, arabic: 'أَحَدٌ', pronunciation: 'আহাদুন', meaning: 'এক ও অদ্বিতীয়' }
-            ]
-          },
-          {
-            numberInSurah: 2,
-            arabic: 'ٱللَّهُ ٱلصَّمَدُ',
-            contextualMeaning: 'আল্লাহ অমুখাপেক্ষী (সকলেই যাঁর মুখাপেক্ষী)।',
-            words: [
-              { position: 1, arabic: 'ٱللَّهُ', pronunciation: 'আল্লাহু', meaning: 'আল্লাহ' },
-              { position: 2, arabic: 'ٱلصَّمَدُ', pronunciation: 'আস-সামাদু', meaning: 'অমুখাপেক্ষী / চিরস্থায়ী আশ্রয়স্থল' }
-            ]
-          },
-          {
-            numberInSurah: 3,
-            arabic: 'لَمْ يَلِدْ وَلَمْ يُولَدْ',
-            contextualMeaning: 'তিনি কাউকে জন্ম দেননি এবং তাঁকেও জন্ম দেওয়া হয়নি।',
-            words: [
-              { position: 1, arabic: 'لَمْ', pronunciation: 'লাম', meaning: 'না (অতীত নঞর্থক)' },
-              { position: 2, arabic: 'يَلِدْ', pronunciation: 'ইয়ালিদ', meaning: 'তিনি জন্ম দিয়েছেন' },
-              { position: 3, arabic: 'وَلَمْ', pronunciation: 'ওয়া লাম', meaning: 'এবং না' },
-              { position: 4, arabic: 'يُولَدْ', pronunciation: 'ইয়ূলাদ', meaning: 'তাঁকে জন্ম দেওয়া হয়েছে' }
-            ]
-          },
-          {
-            numberInSurah: 4,
-            arabic: 'وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ',
-            contextualMeaning: 'এবং তাঁর সমতুল্য (সমকক্ষ) কেউই নেই।',
-            words: [
-              { position: 1, arabic: 'وَلَمْ', pronunciation: 'ওয়া লাম', meaning: 'এবং না' },
-              { position: 2, arabic: 'يَكُن', pronunciation: 'ইয়াকুন', meaning: 'হয়েছে / আছে' },
-              { position: 3, arabic: 'لَّهُۥ', pronunciation: 'লাহু', meaning: 'তাঁর জন্য / তাঁর' },
-              { position: 4, arabic: 'كُفُوًا', pronunciation: 'কুফুওয়ান', meaning: 'সমতুল্য / সমকক্ষ' },
-              { position: 5, arabic: 'أَحَدٌۢ', pronunciation: 'আহাদুন', meaning: 'কেউ' }
-            ]
-          }
-        ]
-      },
-      113: {
-        number: 113,
-        name: 'سُورَةُ ٱلْفَلَقِ',
-        englishName: 'Al-Falaq',
-        bengaliName: 'আল-ফালাক',
-        revelationType: 'Meccan',
-        numberOfAyahs: 5,
-        ayahs: [
-          {
-            numberInSurah: 1,
-            arabic: 'قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ',
-            contextualMeaning: 'বলুন, আমি আশ্রয় প্রার্থনা করছি ভোরের (বিদীর্ণকারী আলোর) প্রতিপালকের নিকট।',
-            words: [
-              { position: 1, arabic: 'قُلْ', pronunciation: 'কুল', meaning: 'বলুন' },
-              { position: 2, arabic: 'أَعُوذُ', pronunciation: 'আঊযু', meaning: 'আমি আশ্রয় প্রার্থনা করছি' },
-              { position: 3, arabic: 'بِرَبِّ', pronunciation: 'বিরাব্বি', meaning: 'প্রতিপালকের নিকট' },
-              { position: 4, arabic: 'ٱلْفَلَقِ', pronunciation: 'আল-ফালাকি', meaning: 'ভোরের / ঊষার' }
-            ]
-          },
-          {
-            numberInSurah: 2,
-            arabic: 'مِن شَرِّ مَا خَلَقَ',
-            contextualMeaning: 'তিনি যা সৃষ্টি করেছেন তার অনিষ্ট হতে,',
-            words: [
-              { position: 1, arabic: 'مِن', pronunciation: 'মিন', meaning: 'হতে / থেকে' },
-              { position: 2, arabic: 'شَرِّ', pronunciation: 'শাররি', meaning: 'অনিষ্ট / ক্ষতি' },
-              { position: 3, arabic: 'مَا', pronunciation: 'মা', meaning: 'যা' },
-              { position: 4, arabic: 'خَلَقَ', pronunciation: 'খালাক্বা', meaning: 'তিনি সৃষ্টি করেছেন' }
-            ]
-          },
-          {
-            numberInSurah: 3,
-            arabic: 'وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ',
-            contextualMeaning: 'এবং অন্ধকার রাতের অনিষ্ট হতে যখন তা গভীর হয়,',
-            words: [
-              { position: 1, arabic: 'وَمِن', pronunciation: 'ওয়া মিন', meaning: 'এবং হতে' },
-              { position: 2, arabic: 'شَرِّ', pronunciation: 'শাররি', meaning: 'অনিষ্ট' },
-              { position: 3, arabic: 'غَاسِقٍ', pronunciation: 'গাসিক্বিন', meaning: 'অন্ধকার রাতের' },
-              { position: 4, arabic: 'إِذَا', pronunciation: 'ইযা', meaning: 'যখন' },
-              { position: 5, arabic: 'وَقَبَ', pronunciation: 'ওয়াক্বাবা', meaning: 'তা গভীর হয় / ছেয়ে যায়' }
-            ]
-          },
-          {
-            numberInSurah: 4,
-            arabic: 'وَمِن شَرِّ ٱلنَّفَّـٰثَـٰتِ فِى ٱلْعُقَدِ',
-            contextualMeaning: 'এবং গ্রন্থিসমূহে ফুঁকদানকারিণীদের অনিষ্ট হতে,',
-            words: [
-              { position: 1, arabic: 'وَمِن', pronunciation: 'ওয়া মিন', meaning: 'এবং হতে' },
-              { position: 2, arabic: 'شَرِّ', pronunciation: 'শাররি', meaning: 'অনিষ্ট' },
-              { position: 3, arabic: 'ٱلنَّفَّـٰثَـٰتِ', pronunciation: 'আন-নাফফাসাতি', meaning: 'ফুঁকদানকারিণীদের' },
-              { position: 4, arabic: 'فِى', pronunciation: 'ফী', meaning: 'মধ্যে' },
-              { position: 5, arabic: 'ٱلْعُقَدِ', pronunciation: 'আল-উক্বাদি', meaning: 'গ্রন্থিসমূহে / গিঁটগুলোতে' }
-            ]
-          },
-          {
-            numberInSurah: 5,
-            arabic: 'وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ',
-            contextualMeaning: 'এবং হিংসুকের অনিষ্ট হতে যখন সে হিংসা করে।',
-            words: [
-              { position: 1, arabic: 'وَمِن', pronunciation: 'ওয়া মিন', meaning: 'এবং হতে' },
-              { position: 2, arabic: 'شَرِّ', pronunciation: 'শাররি', meaning: 'অনিষ্ট' },
-              { position: 3, arabic: 'حَاسِدٍ', pronunciation: 'হাসিদিন', meaning: 'হিংসুকের' },
-              { position: 4, arabic: 'إِذَا', pronunciation: 'ইযা', meaning: 'যখন' },
-              { position: 5, arabic: 'حَسَدَ', pronunciation: 'হাসাদা', meaning: 'সে হিংসা করে' }
-            ]
-          }
-        ]
-      },
-      114: {
-        number: 114,
-        name: 'سُورَةُ ٱلنَّاسِ',
-        englishName: 'An-Naas',
-        bengaliName: 'আন-নাস',
-        revelationType: 'Meccan',
-        numberOfAyahs: 6,
-        ayahs: [
-          {
-            numberInSurah: 1,
-            arabic: 'قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ',
-            contextualMeaning: 'বলুন, আমি আশ্রয় প্রার্থনা করছি মানুষের প্রতিপালকের নিকট,',
-            words: [
-              { position: 1, arabic: 'قُلْ', pronunciation: 'কুল', meaning: 'বলুন' },
-              { position: 2, arabic: 'أَعُوذُ', pronunciation: 'আঊযু', meaning: 'আমি আশ্রয় প্রার্থনা করছি' },
-              { position: 3, arabic: 'بِرَبِّ', pronunciation: 'বিরাব্বি', meaning: 'প্রতিপালকের নিকট' },
-              { position: 4, arabic: 'ٱلنَّاسِ', pronunciation: 'আন-নাসি', meaning: 'মানুষের' }
-            ]
-          },
-          {
-            numberInSurah: 2,
-            arabic: 'مَلِكِ ٱلنَّاسِ',
-            contextualMeaning: 'মানুষের অধিপতির (রাজার) নিকট,',
-            words: [
-              { position: 1, arabic: 'مَلِكِ', pronunciation: 'মালিকি', meaning: 'অধিপতির / রাজার' },
-              { position: 2, arabic: 'ٱلنَّاسِ', pronunciation: 'আন-নাসি', meaning: 'মানুষের' }
-            ]
-          },
-          {
-            numberInSurah: 3,
-            arabic: 'إِلَـٰهِ ٱلنَّاسِ',
-            contextualMeaning: 'মানুষের উপাস্যের (ইলাহের) নিকট,',
-            words: [
-              { position: 1, arabic: 'إِلَـٰهِ', pronunciation: 'ইলাহি', meaning: 'উপাস্যের / ইলাহের' },
-              { position: 2, arabic: 'ٱلنَّاسِ', pronunciation: 'আন-নাসি', meaning: 'মানুষের' }
-            ]
-          },
-          {
-            numberInSurah: 4,
-            arabic: 'مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ',
-            contextualMeaning: 'আত্মগোপনকারী কুমন্ত্রণাদাতার অনিষ্ট হতে,',
-            words: [
-              { position: 1, arabic: 'مِن', pronunciation: 'মিন', meaning: 'হতে' },
-              { position: 2, arabic: 'شَرِّ', pronunciation: 'শাররি', meaning: 'অনিষ্ট' },
-              { position: 3, arabic: 'ٱلْوَسْوَاسِ', pronunciation: 'আল-ওয়াসওয়াসি', meaning: 'কুমন্ত্রণাদাতার' },
-              { position: 4, arabic: 'ٱلْخَنَّاسِ', pronunciation: 'আল-খান্নাসি', meaning: 'আত্মগোপনকারীর' }
-            ]
-          },
-          {
-            numberInSurah: 5,
-            arabic: 'ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ',
-            contextualMeaning: 'যে মানুষের অন্তরসমূহে কুমন্ত্রণা দেয়,',
-            words: [
-              { position: 1, arabic: 'ٱلَّذِى', pronunciation: 'আল্লাযী', meaning: 'যে' },
-              { position: 2, arabic: 'يُوَسْوِسُ', pronunciation: 'ইউওয়াসউইসু', meaning: 'কুমন্ত্রণা দেয়' },
-              { position: 3, arabic: 'فِى', pronunciation: 'ফী', meaning: 'মধ্যে' },
-              { position: 4, arabic: 'صُدُورِ', pronunciation: 'সুদূরি', meaning: 'অন্তরসমূহে / বক্ষসমূহে' },
-              { position: 5, arabic: 'ٱلنَّاسِ', pronunciation: 'আন-নাসি', meaning: 'মানুষের' }
-            ]
-          },
-          {
-            numberInSurah: 6,
-            arabic: 'مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ',
-            contextualMeaning: 'জিনদের মধ্য থেকে এবং মানুষের মধ্য থেকে।',
-            words: [
-              { position: 1, arabic: 'مِنَ', pronunciation: 'মিনা', meaning: 'মধ্য থেকে' },
-              { position: 2, arabic: 'ٱلْجِنَّةِ', pronunciation: 'আল-জিন্নাতি', meaning: 'জিনদের' },
-              { position: 3, arabic: 'وَٱلنَّاسِ', pronunciation: 'ওয়ান-নাসি', meaning: 'এবং মানুষের' }
-            ]
-          }
-        ]
-      }
-    };
-
-    async function fetchWithTimeout(url, timeoutMs = 9000) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
+    function initDB() {
       try {
-        const response = await fetch(url, { signal: controller.signal });
-        return response;
-      } finally {
-        clearTimeout(timer);
+        const saved = localStorage.getItem(STORAGE_KEY);
+        db = saved ? JSON.parse(saved) : {};
+      } catch (e) { db = {}; }
+      if (!db[1]) {
+        db[1] = DEFAULT_SURAH_1;
+        persistDB("ডিফল্ট সুরা সেভ হয়েছে");
       }
     }
 
-    async function fetchAllQuranComChapterVerses(surahNum) {
-      const baseUrl = `https://api.quran.com/api/v4/verses/by_chapter/${surahNum}?language=bn&words=true&word_fields=text_uthmani,transliteration&translations=161&per_page=50`;
-      const firstRes = await fetchWithTimeout(`${baseUrl}&page=1`, 9000);
-      if (!firstRes.ok) throw new Error('Quran.com API error');
-      const firstJson = await firstRes.json();
-      const allVerses = [...(firstJson?.verses || [])];
-      const totalPages = firstJson?.pagination?.total_pages || 1;
-
-      if (totalPages > 1) {
-        const remainingPromises = [];
-        for (let page = 2; page <= totalPages; page++) {
-          remainingPromises.push(
-            fetchWithTimeout(`${baseUrl}&page=${page}`, 9000).then((r) =>
-              r.ok ? r.json() : { verses: [] }
-            )
-          );
-        }
-        const remainingPages = await Promise.all(remainingPromises);
-        remainingPages.forEach((pJson) => {
-          if (Array.isArray(pJson?.verses)) {
-            allVerses.push(...pJson.verses);
-          }
-        });
+    function persistDB(msg) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        document.getElementById("saveStatus").textContent = "✅ " + (msg || "সেভ সম্পন্ন") + " (" + new Date().toLocaleTimeString() + ")";
+      } catch (e) {
+        document.getElementById("saveStatus").textContent = "⚠️ স্টোরেজ পূর্ণ বা ত্রুটি";
       }
-
-      return allVerses.sort((a, b) => (a.verse_number || 0) - (b.verse_number || 0));
     }
 
-
-    // Persistent offline Quran data cache (IndexedDB; larger and safer than localStorage).
-    const ALKITAB_DB_NAME = 'al-kitab-offline-v1';
-    const ALKITAB_STORE_NAME = 'surahs';
-    function openAlKitabDB() {
-      return new Promise((resolve, reject) => {
-        if (!('indexedDB' in window)) return reject(new Error('IndexedDB unavailable'));
-        const request = indexedDB.open(ALKITAB_DB_NAME, 1);
-        request.onupgradeneeded = () => {
-          const db = request.result;
-          if (!db.objectStoreNames.contains(ALKITAB_STORE_NAME)) {
-            db.createObjectStore(ALKITAB_STORE_NAME, { keyPath: 'surah' });
-          }
-        };
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error || new Error('Database open failed'));
+    function initUI() {
+      const sel = document.getElementById("surahSelect");
+      SURAH_NAMES.forEach((name, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx + 1;
+        opt.textContent = name;
+        sel.appendChild(opt);
       });
-    }
-    async function readOfflineSurah(surahNum) {
-      const db = await openAlKitabDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(ALKITAB_STORE_NAME, 'readonly');
-        const req = tx.objectStore(ALKITAB_STORE_NAME).get(Number(surahNum));
-        req.onsuccess = () => { db.close(); resolve(req.result?.ayahs || null); };
-        req.onerror = () => { db.close(); reject(req.error); };
-      });
-    }
-    async function saveOfflineSurah(surahNum, ayahs) {
-      const db = await openAlKitabDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(ALKITAB_STORE_NAME, 'readwrite');
-        tx.objectStore(ALKITAB_STORE_NAME).put({
-          surah: Number(surahNum), ayahs, savedAt: Date.now()
-        });
-        tx.oncomplete = () => { db.close(); resolve(true); };
-        tx.onerror = () => { db.close(); reject(tx.error); };
-        tx.onabort = () => { db.close(); reject(tx.error || new Error('Database write aborted')); };
-      });
+      if (localStorage.getItem("alkitab_theme") === "light") document.body.classList.add("light");
+      loadSurah(1);
     }
 
-    function App() {
-      const [darkMode, setDarkMode] = useState(
-        () => safeStorageGet(THEME_STORAGE_KEY, safeStorageGet('alkitab_theme', 'light')) === 'dark'
-      );
-      const [arabicFontSize, setArabicFontSize] = useState(32);
-      const [showPronunciation, setShowPronunciation] = useState(true);
-      const [viewMode, setViewMode] = useState('surah');
-      const [wordLayout, setWordLayout] = useState('table');
+    function toggleTheme() {
+      document.body.classList.toggle("light");
+      localStorage.setItem("alkitab_theme", document.body.classList.contains("light") ? "light" : "dark");
+    }
 
-      const [surahList] = useState(COMPLETE_114_SURAHS);
-      const [selectedSurah, setSelectedSurah] = useState(1);
-      const [selectedAyah, setSelectedAyah] = useState(1);
-      const [ayahsData, setAyahsData] = useState(() => VERIFIED_OFFLINE_SURAHS[1].ayahs);
-      const [isLoading, setIsLoading] = useState(false);
-      const [loadWarning, setLoadWarning] = useState('');
-      const [offlineDownloadProgress, setOfflineDownloadProgress] = useState(null);
-
-      const [searchQuery, setSearchQuery] = useState('');
-      const [surahFilterQuery, setSurahFilterQuery] = useState('');
-      const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-      const [isFavoritesOpen, setIsFavoritesOpen] = useState(false);
-      const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-
-      // PWA Install Prompt State
-      const [deferredInstallPrompt, setDeferredInstallPrompt] = useState(null);
-      const [isInstalledPwa, setIsInstalledPwa] = useState(false);
-
-      const [favorites, setFavorites] = useState(() => {
+    async function loadSurah(num) {
+      currentSurah = num;
+      document.getElementById("surahSelect").value = num;
+      if (!db[num]) {
+        document.getElementById("ayahList").innerHTML = "<div class='ayah-card'>সুরা লোড হচ্ছে... (অফলাইনে সেভ না থাকলে একবার ইন্টারনেট চালু করে সিঙ্ক করুন)</div>";
         try {
-          const saved =
-            safeStorageGet(FAVORITES_STORAGE_KEY, '') ||
-            safeStorageGet('alkitab_favorites', '');
-          if (saved) return JSON.parse(saved);
-        } catch {}
-        return [
-          {
-            surah: 1,
-            ayah: 1,
-            surahName: 'আল-ফাতিহা',
-            arabic: 'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ',
-            meaning: 'পরম করুণাময় ও অসীম দয়ালু আল্লাহর নামে (শুরু করছি)।'
-          }
-        ];
-      });
-
-      const [copiedId, setCopiedId] = useState(null);
-      const [toast, setToast] = useState(null);
-      const toastTimerRef = useRef(null);
-
-      const [customEdits, setCustomEdits] = useState(() => loadSavedEditsFromStorage());
-      const [globalEditMode, setGlobalEditMode] = useState(false);
-      const [editingAyahKey, setEditingAyahKey] = useState(null);
-      const [draftEdits, setDraftEdits] = useState({});
-      const importFileInputRef = useRef(null);
-
-      const surahCacheRef = useRef({ ...VERIFIED_OFFLINE_SURAHS });
-
-      useEffect(() => {
-        try {
-          document.documentElement.classList.toggle('dark', darkMode);
-        } catch {}
-        safeStorageSet(THEME_STORAGE_KEY, darkMode ? 'dark' : 'light');
-      }, [darkMode]);
-
-      useEffect(() => {
-        safeStorageSet(FAVORITES_STORAGE_KEY, JSON.stringify(favorites));
-      }, [favorites]);
-
-      useEffect(() => {
-        const handleBeforeInstall = (e) => {
-          e.preventDefault();
-          setDeferredInstallPrompt(e);
-        };
-        const handleAppInstalled = () => {
-          setDeferredInstallPrompt(null);
-          setIsInstalledPwa(true);
-        };
-        if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
-          setIsInstalledPwa(true);
-        }
-        window.addEventListener('beforeinstallprompt', handleBeforeInstall);
-        window.addEventListener('appinstalled', handleAppInstalled);
-        return () => {
-          window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
-          window.removeEventListener('appinstalled', handleAppInstalled);
-        };
-      }, []);
-
-      useEffect(() => {
-        const handleStorageSync = (e) => {
-          if (e.key === PRIMARY_EDITS_KEY) {
-            try {
-              setCustomEdits(e.newValue ? normalizeCustomEditsMap(JSON.parse(e.newValue)) : {});
-            } catch {}
-          }
-        };
-        window.addEventListener('storage', handleStorageSync);
-        return () => window.removeEventListener('storage', handleStorageSync);
-      }, []);
-
-      const triggerToast = useCallback((message, type = 'success') => {
-        if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-        setToast({ message, type });
-        toastTimerRef.current = setTimeout(() => setToast(null), 4000);
-      }, []);
-
-      const handleInstallAppClick = async () => {
-        if (!deferredInstallPrompt) return;
-        try {
-          deferredInstallPrompt.prompt();
-          const choice = await deferredInstallPrompt.userChoice;
-          if (choice && choice.outcome === 'accepted') {
-            setDeferredInstallPrompt(null);
-            triggerToast('✓ Al-Kitab অ্যাপ ইনস্টল শুরু হয়েছে!', 'success');
-          }
-        } catch {}
-      };
-
-      const loadSurahData = useCallback(async (surahNum, forceRefresh = false) => {
-        setLoadWarning('');
-
-        if (!forceRefresh && surahCacheRef.current[surahNum]) {
-          setAyahsData(surahCacheRef.current[surahNum].ayahs);
-          setIsLoading(false);
-          return true;
-        }
-
-        if (!forceRefresh) {
-          try {
-            const savedAyahs = await readOfflineSurah(surahNum);
-            if (savedAyahs && savedAyahs.length) {
-              surahCacheRef.current[surahNum] = { ayahs: savedAyahs };
-              setAyahsData(savedAyahs);
-              setIsLoading(false);
-              return true;
-            }
-          } catch {}
-        }
-
-        setIsLoading(true);
-
-        try {
-          const [wbwRes, cloudRes] = await Promise.allSettled([
-            fetchAllQuranComChapterVerses(surahNum),
-            fetchWithTimeout(
-              `https://api.alquran.cloud/v1/surah/${surahNum}/editions/quran-uthmani,bn.bengali`,
-              9000
-            )
+          const [arRes, bnRes] = await Promise.all([
+            fetch(`https://api.alquran.cloud/v1/surah/${num}/quran-uthmani`),
+            fetch(`https://api.alquran.cloud/v1/surah/${num}/bn.bengali`)
           ]);
-
-          const cloudArabicMap = new Map();
-          const cloudBengaliMap = new Map();
-
-          if (cloudRes.status === 'fulfilled' && cloudRes.value.ok) {
-            const cloudJson = await cloudRes.value.json();
-            if (cloudJson?.data?.length >= 2) {
-              (cloudJson.data[0].ayahs || []).forEach((a) => {
-                cloudArabicMap.set(a.numberInSurah, a.text);
-              });
-              (cloudJson.data[1].ayahs || []).forEach((a) => {
-                cloudBengaliMap.set(a.numberInSurah, a.text);
-              });
-            }
-          }
-
-          let mergedAyahs = [];
-
-          if (wbwRes.status === 'fulfilled' && Array.isArray(wbwRes.value) && wbwRes.value.length > 0) {
-            const verses = wbwRes.value;
-
-            mergedAyahs = verses.map((verse, idx) => {
-              const ayahNum = verse.verse_number || idx + 1;
-              const cloudAr = cloudArabicMap.get(ayahNum);
-              const cloudBn = cloudBengaliMap.get(ayahNum);
-              const rawWords = (verse.words || []).filter((w) => w.char_type_name === 'word');
-
-              const words = rawWords.map((w, wIdx) => {
-                const arabicWord = w.text_uthmani || w.text || '';
-                const latinTranslit = w.transliteration?.text || '';
-                const bnWordMeaning = w.translation?.text || 'অর্থ সংরক্ষিত';
-
-                return {
-                  position: wIdx + 1,
-                  arabic: arabicWord,
-                  pronunciation: arabicToBengaliPhonetic(arabicWord, latinTranslit),
-                  meaning: bnWordMeaning
-                };
-              });
-
-              const fullArabic = cloudAr || words.map((w) => w.arabic).join(' ');
-              const rawFullTranslation =
-                cloudBn || (verse.translations?.[0]?.text || '').replace(/<[^>]+>/g, '');
-
+          const arJson = await arRes.json();
+          const bnJson = await bnRes.json();
+          if (arJson.data && bnJson.data) {
+            db[num] = arJson.data.ayahs.map((a, i) => {
+              const arWords = a.text.split(/\s+/).filter(Boolean);
               return {
-                numberInSurah: ayahNum,
-                arabic: fullArabic,
-                contextualMeaning: rawFullTranslation || words.map((w) => w.meaning).join(' '),
-                words
+                num: a.numberInSurah,
+                ar: a.text,
+                tr: bnJson.data.ayahs[i] ? bnJson.data.ayahs[i].text : "",
+                words: arWords.map(w => ({ ar: w, pr: "উচ্চারণ যোগ করুন", mn: "অর্থ যোগ করুন" }))
               };
             });
-          } else if (cloudArabicMap.size > 0) {
-            mergedAyahs = Array.from(cloudArabicMap.entries()).map(([ayahNum, arText]) => {
-              const tokens = arText
-                .split(/\s+/)
-                .filter((t) => t && !/^[۝٠-٩]+$/.test(t));
-
-              const words = tokens.map((tok, wIdx) => ({
-                position: wIdx + 1,
-                arabic: tok,
-                pronunciation: arabicToBengaliPhonetic(tok, ''),
-                meaning: 'আরবি মূল শব্দ'
-              }));
-
-              return {
-                numberInSurah: ayahNum,
-                arabic: arText,
-                contextualMeaning: cloudBengaliMap.get(ayahNum) || '',
-                words
-              };
-            });
+            persistDB("সুরা " + toBnNum(num) + " অফলাইনে সেভ হয়েছে");
           }
-
-          if (mergedAyahs.length > 0) {
-            surahCacheRef.current[surahNum] = {
-              ...(surahCacheRef.current[surahNum] || {}),
-              ayahs: mergedAyahs
-            };
-            setAyahsData(mergedAyahs);
-            try { await saveOfflineSurah(surahNum, mergedAyahs); } catch {}
-            setLoadWarning('');
-            return true;
-          } else if (VERIFIED_OFFLINE_SURAHS[surahNum]) {
-            setAyahsData(VERIFIED_OFFLINE_SURAHS[surahNum].ayahs);
-            try { await saveOfflineSurah(surahNum, VERIFIED_OFFLINE_SURAHS[surahNum].ayahs); } catch {}
-            return true;
-          } else {
-            setLoadWarning('ইন্টারনেট সংযোগ ধীর বা বিচ্ছিন্ন থাকায় এই সূরাটি লোড হতে সময় নিচ্ছে। রিফ্রেশ বাটনে ক্লিক করে আবার চেষ্টা করুন।');
-            return false;
-          }
-        } catch {
-          if (VERIFIED_OFFLINE_SURAHS[surahNum]) {
-            setAyahsData(VERIFIED_OFFLINE_SURAHS[surahNum].ayahs);
-            try { await saveOfflineSurah(surahNum, VERIFIED_OFFLINE_SURAHS[surahNum].ayahs); } catch {}
-            return true;
-          } else {
-            setLoadWarning('সার্ভার থেকে সূরাটি লোড করা যায়নি। দয়া করে ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।');
-            return false;
-          }
-        } finally {
-          setIsLoading(false);
-        }
-      }, []);
-
-      useEffect(() => {
-        loadSurahData(selectedSurah, false);
-      }, [selectedSurah, loadSurahData]);
-
-      const downloadAllSurahsForOffline = async () => {
-        if (offlineDownloadProgress !== null) return;
-        setOfflineDownloadProgress({ current: 0, total: 114 });
-        let completed = 0;
-        for (let n = 1; n <= 114; n++) {
-          setOfflineDownloadProgress({ current: n, total: 114 });
-          const ok = await loadSurahData(n, true);
-          if (!ok) {
-            triggerToast(`সূরা ${n} ডাউনলোড হয়নি। ইন্টারনেট পরীক্ষা করে আবার চেষ্টা করুন।`, 'error');
-            setOfflineDownloadProgress(null);
-            return;
-          }
-          completed++;
-        }
-        setOfflineDownloadProgress(null);
-        triggerToast(`✓ ১১৪টি সূরার তথ্য এই ডিভাইসে অফলাইনের জন্য সংরক্ষিত হয়েছে।`, 'success');
-      };
-
-      const currentSurahMeta = useMemo(
-        () => surahList.find((s) => s.number === selectedSurah) || surahList[0],
-        [surahList, selectedSurah]
-      );
-
-      const handleSelectSurah = (surahNum, targetAyah = 1) => {
-        const clampedSurah = Math.max(1, Math.min(114, Number(surahNum) || 1));
-        setSelectedSurah(clampedSurah);
-        setSelectedAyah(targetAyah);
-        setSearchQuery('');
-        setIsSidebarOpen(false);
-        setEditingAyahKey(null);
-        try {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        } catch {}
-      };
-
-      const scrollToAyahElement = (surahNum, ayahNum) => {
-        setTimeout(() => {
-          const el = document.getElementById(`ayah-${surahNum}-${ayahNum}`);
-          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }, 40);
-      };
-
-      const handlePrevAyah = () => {
-        if (selectedAyah > 1) {
-          const target = selectedAyah - 1;
-          setSelectedAyah(target);
-          if (viewMode === 'surah') scrollToAyahElement(selectedSurah, target);
-        } else if (selectedSurah > 1) {
-          const prevSurahNum = selectedSurah - 1;
-          const prevSurahMeta = surahList.find((s) => s.number === prevSurahNum);
-          handleSelectSurah(prevSurahNum, prevSurahMeta?.numberOfAyahs || 1);
-        }
-      };
-
-      const handleNextAyah = () => {
-        const maxAyahs = ayahsData.length || currentSurahMeta?.numberOfAyahs || 1;
-        if (selectedAyah < maxAyahs) {
-          const target = selectedAyah + 1;
-          setSelectedAyah(target);
-          if (viewMode === 'surah') scrollToAyahElement(selectedSurah, target);
-        } else if (selectedSurah < 114) {
-          handleSelectSurah(selectedSurah + 1, 1);
-        }
-      };
-
-      const handleSearchSubmit = (e) => {
-        e.preventDefault();
-        const q = searchQuery.trim();
-        if (!q) return;
-
-        const normalizedDigits = normalizeBengaliDigitsToAscii(q);
-        const surahAyahMatch = normalizedDigits.match(/^(\d{1,3})\s*[:\-/]\s*(\d{1,3})$/);
-        if (surahAyahMatch) {
-          const sNum = parseInt(surahAyahMatch[1], 10);
-          const aNum = parseInt(surahAyahMatch[2], 10);
-          if (sNum >= 1 && sNum <= 114) {
-            handleSelectSurah(sNum, Math.max(1, aNum));
-            setViewMode('single');
-            triggerToast(`সূরা ${toBengaliDigits(sNum)} : আয়াত ${toBengaliDigits(aNum)}-এ যাওয়া হয়েছে`);
-            return;
-          }
-        }
-
-        if (/^\d{1,3}$/.test(normalizedDigits)) {
-          const sNum = parseInt(normalizedDigits, 10);
-          if (sNum >= 1 && sNum <= 114) {
-            handleSelectSurah(sNum, 1);
-            triggerToast(`সূরা ${toBengaliDigits(sNum)} খোলা হয়েছে`);
-          }
-        }
-      };
-
-      const effectiveAyahsData = useMemo(() => {
-        return ayahsData.map((ayah) => mergeAyahWithEdits(selectedSurah, ayah, customEdits));
-      }, [ayahsData, customEdits, selectedSurah]);
-
-      const displayedAyahs = useMemo(() => {
-        let list = effectiveAyahsData;
-        const q = searchQuery.trim().toLowerCase();
-        const normalizedQ = normalizeBengaliDigitsToAscii(q);
-
-        if (q && !/^\d{1,3}(\s*[:\-/]\s*\d{1,3})?$/.test(normalizedQ)) {
-          list = list.filter((ayah) => {
-            const inArabic = ayah.arabic.includes(q);
-            const inContext = ayah.contextualMeaning.toLowerCase().includes(q);
-            const inWords = ayah.words.some(
-              (w) =>
-                w.arabic.includes(q) ||
-                w.pronunciation.toLowerCase().includes(q) ||
-                w.meaning.toLowerCase().includes(q)
-            );
-            return inArabic || inContext || inWords;
-          });
-          return list;
-        }
-
-        if (viewMode === 'single') {
-          const found = list.find((a) => a.numberInSurah === selectedAyah);
-          return found ? [found] : list.slice(0, 1);
-        }
-
-        return list;
-      }, [effectiveAyahsData, searchQuery, viewMode, selectedAyah]);
-
-      const filteredSurahList = useMemo(() => {
-        const q = surahFilterQuery.trim().toLowerCase();
-        if (!q) return surahList;
-        const asciiQ = normalizeBengaliDigitsToAscii(q);
-        return surahList.filter(
-          (s) =>
-            String(s.number) === asciiQ ||
-            toBengaliDigits(s.number) === q ||
-            s.bengaliName.toLowerCase().includes(q) ||
-            s.englishName.toLowerCase().includes(q) ||
-            s.name.includes(q)
-        );
-      }, [surahList, surahFilterQuery]);
-
-      const toggleFavorite = (ayah) => {
-        const exists = favorites.some(
-          (f) => f.surah === selectedSurah && f.ayah === ayah.numberInSurah
-        );
-        if (exists) {
-          setFavorites((prev) =>
-            prev.filter((f) => !(f.surah === selectedSurah && f.ayah === ayah.numberInSurah))
-          );
-          triggerToast('পছন্দের তালিকা থেকে সরানো হয়েছে');
-        } else {
-          setFavorites((prev) => [
-            {
-              surah: selectedSurah,
-              ayah: ayah.numberInSurah,
-              surahName: currentSurahMeta?.bengaliName || '',
-              arabic: ayah.arabic,
-              meaning: ayah.contextualMeaning
-            },
-            ...prev
-          ]);
-          triggerToast('আয়াতটি সংরক্ষিত হয়েছে');
-        }
-      };
-
-      const handleCopyAyah = async (ayah) => {
-        const wordLines = ayah.words
-          .map(
-            (w) =>
-              `${toBengaliDigits(w.position)}. ${w.arabic} | ${w.pronunciation} | ${w.meaning}`
-          )
-          .join('
-');
-
-        const formattedText = [
-          `Al-Kitab – শব্দে শব্দে কুরআন অনুবাদ`,
-          `সূরা ${currentSurahMeta?.bengaliName} (${toBengaliDigits(selectedSurah)}:${toBengaliDigits(ayah.numberInSurah)})`,
-          ``,
-          `আরবি মূল পাঠ:`,
-          `${ayah.arabic}`,
-          ``,
-          `শব্দে শব্দে উচ্চারণ ও অর্থ:`,
-          wordLines,
-          ``,
-          `প্রাসঙ্গিক পূর্ণাঙ্গ অর্থ:`,
-          `${ayah.contextualMeaning}`
-        ].join('
-');
-
-        let copied = false;
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            await navigator.clipboard.writeText(formattedText);
-            copied = true;
-          }
-        } catch {}
-
-        if (!copied) {
-          try {
-            const textarea = document.createElement('textarea');
-            textarea.value = formattedText;
-            textarea.style.position = 'fixed';
-            textarea.style.left = '-9999px';
-            textarea.style.top = '0';
-            document.body.appendChild(textarea);
-            textarea.focus();
-            textarea.select();
-            copied = document.execCommand('copy');
-            document.body.removeChild(textarea);
-          } catch {}
-        }
-
-        if (copied) {
-          const key = `${selectedSurah}:${ayah.numberInSurah}`;
-          setCopiedId(key);
-          triggerToast('আরবি, উচ্চারণ, শব্দার্থ ও পূর্ণাঙ্গ অর্থ কপি হয়েছে');
-          setTimeout(() => setCopiedId(null), 2200);
-        } else {
-          triggerToast('✕ কপি করা যায়নি। টেক্সট ম্যানুয়ালি সিলেক্ট করে কপি করুন।', 'error');
-        }
-      };
-
-      const initDraftForAyah = useCallback(
-        (ayah) => {
-          const key = `${selectedSurah}:${ayah.numberInSurah}`;
-          const wordMap = {};
-          ayah.words.forEach((w) => {
-            wordMap[String(w.position)] = {
-              tr: w.pronunciation || '',
-              bn: w.meaning || '',
-              note: w.note || ''
-            };
-          });
-          setDraftEdits((prev) => ({
-            ...prev,
-            [key]: {
-              translation: ayah.contextualMeaning || '',
-              words: wordMap
-            }
-          }));
-        },
-        [selectedSurah]
-      );
-
-      const startEditingAyah = (ayah) => {
-        const key = `${selectedSurah}:${ayah.numberInSurah}`;
-        initDraftForAyah(ayah);
-        setEditingAyahKey(key);
-      };
-
-      const cancelEditingAyah = (key) => {
-        if (editingAyahKey === key) setEditingAyahKey(null);
-        setDraftEdits((prev) => {
-          const next = { ...prev };
-          delete next[key];
-          return next;
-        });
-      };
-
-      const handleDraftWordChange = (ayah, wordPos, field, value) => {
-        const key = `${selectedSurah}:${ayah.numberInSurah}`;
-        const mappedField =
-          field === 'pronunciation' ? 'tr' : field === 'meaning' ? 'bn' : field;
-        const posStr = String(wordPos);
-
-        setDraftEdits((prev) => {
-          const existing = prev[key] || {
-            translation: ayah.contextualMeaning,
-            words: Object.fromEntries(
-              ayah.words.map((w) => [
-                String(w.position),
-                { tr: w.pronunciation, bn: w.meaning, note: w.note || '' }
-              ])
-            )
-          };
-          return {
-            ...prev,
-            [key]: {
-              ...existing,
-              words: {
-                ...existing.words,
-                [posStr]: {
-                  ...(existing.words[posStr] || {}),
-                  [mappedField]: value
-                }
-              }
-            }
-          };
-        });
-      };
-
-      const handleDraftContextualChange = (ayah, value) => {
-        const key = `${selectedSurah}:${ayah.numberInSurah}`;
-        setDraftEdits((prev) => {
-          const existing = prev[key] || {
-            translation: ayah.contextualMeaning,
-            words: Object.fromEntries(
-              ayah.words.map((w) => [
-                String(w.position),
-                { tr: w.pronunciation, bn: w.meaning, note: w.note || '' }
-              ])
-            )
-          };
-          return {
-            ...prev,
-            [key]: {
-              ...existing,
-              translation: value
-            }
-          };
-        });
-      };
-
-      const saveAyahEdits = (ayah) => {
-        const key = `${selectedSurah}:${ayah.numberInSurah}`;
-        const draft = draftEdits[key];
-
-        const normalizedWords = {};
-        ayah.words.forEach((w) => {
-          const posStr = String(w.position);
-          const dWord = draft?.words?.[posStr];
-          normalizedWords[posStr] = {
-            tr: dWord?.tr !== undefined ? dWord.tr : w.pronunciation,
-            bn: dWord?.bn !== undefined ? dWord.bn : w.meaning,
-            note: dWord?.note !== undefined ? dWord.note : w.note || ''
-          };
-        });
-
-        const nextEdits = {
-          ...customEdits,
-          [key]: {
-            translation:
-              draft?.translation !== undefined ? draft.translation : ayah.contextualMeaning,
-            words: normalizedWords,
-            updatedAt: new Date().toISOString()
-          }
-        };
-
-        const writeResult = saveEditsToStorage(nextEdits);
-        if (!writeResult.ok) {
-          triggerToast(`✕ সংরক্ষণ ব্যর্থ হয়েছে: ${writeResult.error}`, 'error');
+        } catch (err) {
+          document.getElementById("ayahList").innerHTML = "<div class='ayah-card'>⚠️ এই সুরাটি এখনো অফলাইনে সেভ করা নেই। একবার ইন্টারনেট চালু করে সিঙ্ক করুন।</div>";
           return;
         }
-
-        setCustomEdits(nextEdits);
-        setDraftEdits((prev) => {
-          const next = { ...prev };
-          delete next[key];
-          return next;
-        });
-        if (editingAyahKey === key) setEditingAyahKey(null);
-        triggerToast(
-          `✓ সূরা ${toBengaliDigits(selectedSurah)} : আয়াত ${toBengaliDigits(
-            ayah.numberInSurah
-          )}-এর বাংলা অর্থ সফলভাবে সংরক্ষিত হয়েছে (Refresh করলেও অক্ষত থাকবে)।`,
-          'success'
-        );
-      };
-
-      const resetAyahToDefault = (ayah) => {
-        const key = `${selectedSurah}:${ayah.numberInSurah}`;
-        const nextEdits = { ...customEdits };
-        delete nextEdits[key];
-
-        const writeResult = saveEditsToStorage(nextEdits);
-        if (!writeResult.ok) {
-          triggerToast(`✕ ডিফল্ট রিসেট ব্যর্থ হয়েছে: ${writeResult.error}`, 'error');
-          return;
-        }
-
-        setCustomEdits(nextEdits);
-        cancelEditingAyah(key);
-        triggerToast('✓ মূল ডিফল্ট বাংলা অর্থ ফিরিয়ে আনা হয়েছে এবং সংরক্ষিত হয়েছে।', 'success');
-      };
-
-      const handleExportEdits = () => {
-        try {
-          const latestEdits = loadSavedEditsFromStorage();
-          const mergedForExport = { ...latestEdits, ...customEdits };
-          const count = Object.keys(mergedForExport).length;
-
-          const payload = {
-            app: 'Al-Kitab – Quran Word by Word Bengali Translation',
-            schemaVersion: 1,
-            storageKey: PRIMARY_EDITS_KEY,
-            exportedAt: new Date().toISOString(),
-            totalEditedAyahs: count,
-            edits: mergedForExport
-          };
-
-          const blob = new Blob([JSON.stringify(payload, null, 2)], {
-            type: 'application/json;charset=utf-8'
-          });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `Al-Kitab-Bengali-Edits-Backup-${new Date().toISOString().slice(0, 10)}.json`;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          window.setTimeout(() => URL.revokeObjectURL(url), 1500);
-
-          triggerToast(
-            `✓ ব্যাকআপ ডাউনলোড সম্পন্ন (${toBengaliDigits(count)}টি সম্পাদিত আয়াত)।`,
-            'success'
-          );
-        } catch {
-          triggerToast('✕ ব্যাকআপ ফাইল তৈরি করতে সমস্যা হয়েছে।', 'error');
-        }
-      };
-
-      const handleImportEdits = (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          try {
-            const parsed = JSON.parse(ev.target.result);
-            const rawImported =
-              parsed && typeof parsed === 'object' && parsed.edits ? parsed.edits : parsed;
-            const normalizedImported = normalizeCustomEditsMap(rawImported);
-            const restoredCount = Object.keys(normalizedImported).length;
-
-            if (restoredCount === 0) {
-              triggerToast(
-                '✕ ফাইলটিতে কোনো বৈধ সম্পাদিত আয়াতের তথ্য পাওয়া যায়নি।',
-                'error'
-              );
-              return;
-            }
-
-            const nextEdits = { ...customEdits, ...normalizedImported };
-            const writeResult = saveEditsToStorage(nextEdits);
-            if (!writeResult.ok) {
-              triggerToast(`✕ রিস্টোর সংরক্ষণ ব্যর্থ হয়েছে: ${writeResult.error}`, 'error');
-              return;
-            }
-
-            setCustomEdits(nextEdits);
-            setDraftEdits({});
-            setEditingAyahKey(null);
-            triggerToast(
-              `✓ ব্যাকআপ থেকে ${toBengaliDigits(
-                restoredCount
-              )}টি আয়াতের বাংলা অর্থ সফলভাবে রিস্টোর ও সংরক্ষিত হয়েছে!`,
-              'success'
-            );
-          } catch {
-            triggerToast('✕ ফাইলটি পড়া সম্ভব হয়নি। সঠিক JSON ব্যাকআপ ফাইল দিন।', 'error');
-          }
-        };
-        reader.onerror = () => {
-          triggerToast('✕ ফাইল রিড করতে ত্রুটি ঘটেছে।', 'error');
-          e.target.value = '';
-        };
-        reader.readAsText(file);
-        e.target.value = '';
-      };
-
-      const theme = darkMode
-        ? {
-            bg: 'bg-[#0D1512]',
-            surface: 'bg-[#14201C]',
-            surfaceSubtle: 'bg-[#192823]',
-            border: 'border-[#263C34]',
-            goldBorder: 'border-[#B08D57]/40',
-            textPrimary: 'text-[#EDF2EF]',
-            textSecondary: 'text-[#A3B8AE]',
-            accentText: 'text-[#34D399]',
-            accentBadge: 'bg-[#1B332B] text-[#34D399] border-[#2B5245]',
-            tableHeader: 'bg-[#1A2B25] text-[#A3B8AE]',
-            tableRowHover: 'hover:bg-[#1B2C26]'
-          }
-        : {
-            bg: 'bg-[#FAF8F5]',
-            surface: 'bg-white',
-            surfaceSubtle: 'bg-[#F4F0E8]',
-            border: 'border-[#E6DFD3]',
-            goldBorder: 'border-[#B08D57]/40',
-            textPrimary: 'text-[#1C2621]',
-            textSecondary: 'text-[#52635A]',
-            accentText: 'text-[#1B4332]',
-            accentBadge: 'bg-[#E9F2EE] text-[#1B4332] border-[#C6DDD3]',
-            tableHeader: 'bg-[#F3EFE6] text-[#47574F]',
-            tableRowHover: 'hover:bg-[#FAF7F0]'
-          };
-
-      return (
-        <div
-          className={`min-h-screen transition-colors duration-300 ${theme.bg} ${theme.textPrimary}`}
-          style={{ fontFamily: "'Hind Siliguri', sans-serif" }}
-        >
-          {toast && (
-            <div
-              role="status"
-              aria-live="polite"
-              className={`fixed bottom-5 right-5 z-50 max-w-md flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl text-white border text-sm font-medium ${
-                toast.type === 'error'
-                  ? 'bg-red-800 border-red-400/60'
-                  : 'bg-[#1B4332] border-[#B08D57]/60'
-              }`}
-            >
-              {toast.type === 'error' ? (
-                <AlertCircle className="w-4 h-4 text-red-200 shrink-0" />
-              ) : (
-                <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />
-              )}
-              <span>{toast.message}</span>
-            </div>
-          )}
-
-          <header
-            className={`sticky top-0 z-30 border-b backdrop-blur-md transition-colors ${
-              darkMode
-                ? 'bg-[#0D1512]/90 border-[#263C34]'
-                : 'bg-[#FAF8F5]/95 border-[#E6DFD3]'
-            }`}
-          >
-            <div className="max-w-6xl mx-auto px-3 sm:px-6 py-3">
-              <div className="flex items-center justify-between gap-2 sm:gap-4">
-                <div className="flex items-center gap-2.5 sm:gap-3">
-                  <button
-                    onClick={() => setIsSidebarOpen(true)}
-                    aria-label="সূরা তালিকা খুলুন"
-                    className={`p-2.5 rounded-xl border transition ${theme.surface} ${theme.border} hover:border-[#B08D57]`}
-                  >
-                    <Menu className="w-5 h-5" />
-                  </button>
-
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1B4332] to-[#2D6A4F] flex items-center justify-center text-white shadow-sm border border-[#B08D57]/40 shrink-0">
-                      <BookOpen className="w-5 h-5 text-[#F3E5AB]" />
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-1.5">
-                        <h1 className="text-base sm:text-lg font-bold tracking-tight leading-none">
-                          Al-Kitab
-                        </h1>
-                        <span className="hidden sm:inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#B08D57]/15 text-[#9A743A] dark:text-[#D4AF37]">
-                          শব্দে শব্দে আল-কুরআন
-                        </span>
-                      </div>
-                      <p className={`text-xs mt-0.5 ${theme.textSecondary}`}>
-                        মূল আরবি থেকে বাংলা উচ্চারণ ও শব্দার্থ
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="hidden md:flex items-center gap-2">
-                  <select
-                    aria-label="সূরা নির্বাচন করুন"
-                    value={selectedSurah}
-                    onChange={(e) => handleSelectSurah(Number(e.target.value), 1)}
-                    className={`px-3 py-2 rounded-xl border text-sm font-medium outline-none cursor-pointer transition ${theme.surface} ${theme.border} focus:border-[#B08D57]`}
-                  >
-                    {surahList.map((s) => (
-                      <option key={s.number} value={s.number}>
-                        {toBengaliDigits(s.number)}. {s.bengaliName} ({s.name})
-                      </option>
-                    ))}
-                  </select>
-
-                  <select
-                    aria-label="আয়াত নির্বাচন করুন"
-                    value={selectedAyah}
-                    onChange={(e) => {
-                      const val = Number(e.target.value);
-                      setSelectedAyah(val);
-                      if (viewMode === 'surah') {
-                        scrollToAyahElement(selectedSurah, val);
-                      }
-                    }}
-                    className={`px-3 py-2 rounded-xl border text-sm font-medium outline-none cursor-pointer transition ${theme.surface} ${theme.border} focus:border-[#B08D57]`}
-                  >
-                    {Array.from(
-                      { length: ayahsData.length || currentSurahMeta?.numberOfAyahs || 7 },
-                      (_, idx) => idx + 1
-                    ).map((aNum) => (
-                      <option key={aNum} value={aNum}>
-                        আয়াত {toBengaliDigits(aNum)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="flex items-center gap-1.5 sm:gap-2">
-                  {deferredInstallPrompt && !isInstalledPwa && (
-                    <button
-                      onClick={handleInstallAppClick}
-                      title="হোম স্ক্রিনে অ্যাপ হিসেবে ইনস্টল করুন"
-                      className="px-2.5 sm:px-3 py-2 rounded-xl bg-[#1B4332] hover:bg-[#245741] text-white border border-[#B08D57]/60 text-xs font-semibold flex items-center gap-1.5 shadow-sm transition"
-                    >
-                      <Smartphone className="w-3.5 h-3.5 text-[#F3E5AB]" />
-                      <span>Install</span>
-                    </button>
-                  )}
-
-                  <button
-                    onClick={() => {
-                      setGlobalEditMode((prev) => !prev);
-                      if (globalEditMode) setEditingAyahKey(null);
-                    }}
-                    title="সব আয়াতের বাংলা অর্থ সরাসরি এডিট মোড চালু/বন্ধ করুন"
-                    className={`px-2.5 sm:px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition ${
-                      globalEditMode
-                        ? 'bg-amber-600 text-white border-amber-600 shadow-sm'
-                        : `${theme.surface} ${theme.border} hover:border-[#B08D57]`
-                    }`}
-                  >
-                    <Edit3 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                    <span className="hidden sm:inline">
-                      {globalEditMode ? 'এডিট মোড চালু' : 'অর্থ এডিট মোড'}
-                    </span>
-                    <span className="sm:hidden">এডিট</span>
-                  </button>
-
-                  <button
-                    onClick={() => setIsFavoritesOpen(true)}
-                    title="সংরক্ষিত আয়াতসমূহ"
-                    className={`relative p-2.5 rounded-xl border transition ${theme.surface} ${theme.border} hover:border-[#B08D57]`}
-                  >
-                    <Bookmark className="w-4 h-4 sm:w-5 sm:h-5" />
-                    {favorites.length > 0 && (
-                      <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#B08D57] text-white text-[10px] font-bold flex items-center justify-center">
-                        {toBengaliDigits(favorites.length)}
-                      </span>
-                    )}
-                  </button>
-
-                  <button
-                    onClick={() => setIsSettingsOpen((prev) => !prev)}
-                    title="ফন্ট ও ব্যাকআপ সেটিংস"
-                    className={`p-2.5 rounded-xl border transition ${
-                      isSettingsOpen
-                        ? 'border-[#B08D57] bg-[#B08D57]/10'
-                        : `${theme.surface} ${theme.border}`
-                    }`}
-                  >
-                    <Type className="w-4 h-4 sm:w-5 sm:h-5" />
-                  </button>
-
-                  <button
-                    onClick={() => setDarkMode((prev) => !prev)}
-                    aria-label="থিম পরিবর্তন করুন"
-                    className={`p-2.5 rounded-xl border transition ${theme.surface} ${theme.border} hover:border-[#B08D57]`}
-                  >
-                    {darkMode ? (
-                      <Sun className="w-4 h-4 sm:w-5 sm:h-5 text-amber-300" />
-                    ) : (
-                      <Moon className="w-4 h-4 sm:w-5 sm:h-5 text-[#1B4332]" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2 mt-2.5 md:hidden">
-                <select
-                  aria-label="সূরা নির্বাচন করুন"
-                  value={selectedSurah}
-                  onChange={(e) => handleSelectSurah(Number(e.target.value), 1)}
-                  className={`w-full px-2.5 py-2 rounded-xl border text-xs font-medium outline-none ${theme.surface} ${theme.border}`}
-                >
-                  {surahList.map((s) => (
-                    <option key={s.number} value={s.number}>
-                      {toBengaliDigits(s.number)}. {s.bengaliName}
-                    </option>
-                  ))}
-                </select>
-
-                <select
-                  aria-label="আয়াত নির্বাচন করুন"
-                  value={selectedAyah}
-                  onChange={(e) => {
-                    const val = Number(e.target.value);
-                    setSelectedAyah(val);
-                    if (viewMode === 'surah') {
-                      scrollToAyahElement(selectedSurah, val);
-                    }
-                  }}
-                  className={`w-full px-2.5 py-2 rounded-xl border text-xs font-medium outline-none ${theme.surface} ${theme.border}`}
-                >
-                  {Array.from(
-                    { length: ayahsData.length || currentSurahMeta?.numberOfAyahs || 7 },
-                    (_, idx) => idx + 1
-                  ).map((aNum) => (
-                    <option key={aNum} value={aNum}>
-                      আয়াত {toBengaliDigits(aNum)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {isSettingsOpen && (
-                <div
-                  className={`mt-3 p-3.5 rounded-2xl border space-y-3.5 ${theme.surface} ${theme.border}`}
-                >
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
-                    <div>
-                      <label className={`block text-xs font-semibold mb-1.5 ${theme.textSecondary}`}>
-                        আরবি ফন্টের আকার ({toBengaliDigits(arabicFontSize)}px)
-                      </label>
-                      <input
-                        type="range"
-                        min="24"
-                        max="50"
-                        value={arabicFontSize}
-                        onChange={(e) => setArabicFontSize(Number(e.target.value))}
-                        className="w-full accent-[#1B4332] cursor-pointer"
-                      />
-                    </div>
-
-                    <div className="flex items-center justify-between sm:justify-center gap-2">
-                      <span className={`text-xs font-semibold ${theme.textSecondary}`}>
-                        শব্দ প্রদর্শন:
-                      </span>
-                      <div className={`inline-flex rounded-xl p-1 border ${theme.bg} ${theme.border}`}>
-                        <button
-                          onClick={() => setWordLayout('table')}
-                          className={`px-2.5 py-1 rounded-lg text-xs font-medium flex items-center gap-1 transition ${
-                            wordLayout === 'table'
-                              ? 'bg-[#1B4332] text-white'
-                              : theme.textSecondary
-                          }`}
-                        >
-                          <List className="w-3.5 h-3.5" /> টেবিল
-                        </button>
-                        <button
-                          onClick={() => setWordLayout('cards')}
-                          className={`px-2.5 py-1 rounded-lg text-xs font-medium flex items-center gap-1 transition ${
-                            wordLayout === 'cards'
-                              ? 'bg-[#1B4332] text-white'
-                              : theme.textSecondary
-                          }`}
-                        >
-                          <LayoutGrid className="w-3.5 h-3.5" /> কার্ড
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between sm:justify-end gap-2">
-                      <span className={`text-xs font-semibold ${theme.textSecondary}`}>
-                        বাংলা উচ্চারণ:
-                      </span>
-                      <button
-                        onClick={() => setShowPronunciation((p) => !p)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
-                          showPronunciation
-                            ? 'bg-[#1B4332] text-white border-[#1B4332]'
-                            : `${theme.bg} ${theme.border} ${theme.textSecondary}`
-                        }`}
-                      >
-                        {showPronunciation ? 'চালু আছে' : 'বন্ধ আছে'}
-                      </button>
-                    </div>
-                  </div>
-
-                  <div
-                    className={`pt-3 border-t flex flex-wrap items-center justify-between gap-2 ${theme.border}`}
-                  >
-                    <div className="text-xs flex flex-wrap items-center gap-2">
-                      <span className="font-semibold">এডিট ব্যাকআপ / রিস্টোর: </span>
-                      <span className={theme.textSecondary}>
-                        মোট {toBengaliDigits(Object.keys(customEdits).length)}টি সম্পাদিত আয়াত localStorage-এ সংরক্ষিত
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={handleExportEdits}
-                        className={`px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition ${theme.bg} ${theme.border} hover:border-[#B08D57]`}
-                      >
-                        <Download className="w-3.5 h-3.5" />
-                        <span>ব্যাকআপ ডাউনলোড</span>
-                      </button>
-
-                      <button
-                        onClick={() => importFileInputRef.current?.click()}
-                        className={`px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition ${theme.bg} ${theme.border} hover:border-[#B08D57]`}
-                      >
-                        <Upload className="w-3.5 h-3.5" />
-                        <span>রিস্টোর করুন</span>
-                      </button>
-                      <input
-                        ref={importFileInputRef}
-                        type="file"
-                        accept=".json,application/json"
-                        onChange={handleImportEdits}
-                        className="hidden"
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          </header>
-
-          <main className="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
-            <section className="mb-5 rounded-2xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/30 p-4">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div>
-                  <p className="font-bold text-sm text-emerald-900 dark:text-emerald-200">অফলাইনে পড়ার জন্য ১১৪টি সূরা সংরক্ষণ</p>
-                  <p className="text-xs mt-1 text-emerald-800 dark:text-emerald-300">প্রথমবার ইন্টারনেট চালু রেখে ডাউনলোড করুন। সংরক্ষিত সূরাগুলো পরে ইন্টারনেট ছাড়াই খোলা যাবে।</p>
-                  {offlineDownloadProgress !== null && (
-                    <p className="text-xs mt-2 font-semibold text-emerald-900 dark:text-emerald-200">
-                      ডাউনলোড হচ্ছে: {offlineDownloadProgress.current} / {offlineDownloadProgress.total}
-                    </p>
-                  )}
-                </div>
-                <button
-                  onClick={downloadAllSurahsForOffline}
-                  disabled={offlineDownloadProgress !== null}
-                  className="shrink-0 rounded-xl bg-[#1B4332] px-4 py-2.5 text-xs font-bold text-white disabled:opacity-60"
-                >
-                  {offlineDownloadProgress !== null ? 'ডাউনলোড চলছে…' : 'সব সূরা অফলাইনে রাখুন'}
-                </button>
-              </div>
-              {offlineDownloadProgress !== null && (
-                <div className="mt-3 h-2 overflow-hidden rounded-full bg-emerald-200 dark:bg-emerald-900">
-                  <div className="h-full rounded-full bg-emerald-700 transition-all" style={{ width: `${(offlineDownloadProgress.current / 114) * 100}%` }} />
-                </div>
-              )}
-            </section>
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 mb-6">
-              <form onSubmit={handleSearchSubmit} className="relative flex-1">
-                <Search
-                  className={`w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 ${theme.textSecondary}`}
-                />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="আরবি শব্দ, বাংলা অর্থ বা সূরা:আয়াত (যেমন 2:255) লিখুন..."
-                  className={`w-full pl-10 pr-20 py-2.5 rounded-2xl border text-sm outline-none transition ${theme.surface} ${theme.border} focus:border-[#B08D57]`}
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery('')}
-                    className={`absolute right-14 top-1/2 -translate-y-1/2 p-1 rounded-full ${theme.textSecondary}`}
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
-                <button
-                  type="submit"
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-xl bg-[#1B4332] text-white text-xs font-semibold hover:bg-[#245741] transition"
-                >
-                  খুঁজুন
-                </button>
-              </form>
-
-              <div className="flex items-center justify-between sm:justify-end gap-2">
-                <div className={`inline-flex rounded-2xl p-1 border ${theme.surface} ${theme.border}`}>
-                  <button
-                    onClick={() => setViewMode('surah')}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
-                      viewMode === 'surah'
-                        ? 'bg-[#1B4332] text-white shadow-sm'
-                        : theme.textSecondary
-                    }`}
-                  >
-                    সম্পূর্ণ সূরা
-                  </button>
-                  <button
-                    onClick={() => setViewMode('single')}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition ${
-                      viewMode === 'single'
-                        ? 'bg-[#1B4332] text-white shadow-sm'
-                        : theme.textSecondary
-                    }`}
-                  >
-                    একক আয়াত
-                  </button>
-                </div>
-
-                <div className="flex items-center gap-1">
-                  <button
-                    onClick={handlePrevAyah}
-                    disabled={selectedSurah === 1 && selectedAyah === 1}
-                    title="পূর্ববর্তী আয়াত"
-                    className={`p-2 rounded-xl border transition disabled:opacity-40 ${theme.surface} ${theme.border} hover:border-[#B08D57]`}
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={handleNextAyah}
-                    disabled={
-                      selectedSurah === 114 &&
-                      selectedAyah >= (ayahsData.length || 6)
-                    }
-                    title="পরবর্তী আয়াত"
-                    className={`p-2 rounded-xl border transition disabled:opacity-40 ${theme.surface} ${theme.border} hover:border-[#B08D57]`}
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <section
-              className={`relative overflow-hidden rounded-3xl border p-5 sm:p-7 mb-7 shadow-sm transition-colors ${theme.surface} ${theme.goldBorder}`}
-            >
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div className="text-center sm:text-left">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-[#B08D57]/15 text-[#9A743A] dark:text-[#E2C275] mb-2">
-                    <span>সূরা নং {toBengaliDigits(currentSurahMeta?.number)}</span>
-                    <span>•</span>
-                    <span>
-                      {currentSurahMeta?.revelationType === 'Meccan'
-                        ? 'মাক্কী'
-                        : 'মাদানী'}
-                    </span>
-                    <span>•</span>
-                    <span>
-                      মোট আয়াত: {toBengaliDigits(ayahsData.length || currentSurahMeta?.numberOfAyahs)}
-                    </span>
-                  </div>
-
-                  <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
-                    সূরা {currentSurahMeta?.bengaliName}
-                  </h2>
-                  <p className={`text-xs sm:text-sm mt-1 ${theme.textSecondary}`}>
-                    মূল আরবি শব্দক্রম অনুযায়ী প্রতিটি শব্দের পৃথক বাংলা উচ্চারণ ও কুরআনিক অর্থ
-                  </p>
-                </div>
-
-                <div className="text-center sm:text-right">
-                  <div
-                    dir="rtl"
-                    className="text-3xl sm:text-4xl font-bold text-[#1B4332] dark:text-[#34D399]"
-                    style={{ fontFamily: "'Amiri Quran', 'Amiri', serif" }}
-                  >
-                    {currentSurahMeta?.name}
-                  </div>
-                  <p className={`text-xs mt-1 ${theme.textSecondary}`}>
-                    {currentSurahMeta?.englishName}
-                  </p>
-                </div>
-              </div>
-
-              {selectedSurah !== 1 && selectedSurah !== 9 && (
-                <div className={`mt-5 pt-4 border-t text-center ${theme.border}`}>
-                  <p
-                    dir="rtl"
-                    className="text-2xl sm:text-3xl leading-loose"
-                    style={{ fontFamily: "'Amiri Quran', 'Scheherazade New', serif" }}
-                  >
-                    بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ
-                  </p>
-                  <p className={`text-xs mt-1 ${theme.textSecondary}`}>
-                    বিসমিল্লাহির রাহমানির রাহীম — পরম করুণাময় ও অসীম দয়ালু আল্লাহর নামে
-                  </p>
-                </div>
-              )}
-            </section>
-
-            {isLoading ? (
-              <div className="flex flex-col items-center justify-center py-20 gap-3">
-                <RefreshCw className="w-8 h-8 animate-spin text-[#1B4332] dark:text-[#34D399]" />
-                <p className="text-sm font-medium">
-                  সূরা {currentSurahMeta?.bengaliName}-এর মূল আরবি ও শব্দার্থ লোড হচ্ছে...
-                </p>
-              </div>
-            ) : loadWarning ? (
-              <div
-                className={`text-center py-12 px-5 rounded-3xl border space-y-4 ${theme.surface} ${theme.border}`}
-              >
-                <AlertCircle className="w-9 h-9 text-amber-600 mx-auto" />
-                <p className="text-sm sm:text-base font-semibold max-w-md mx-auto">
-                  {loadWarning}
-                </p>
-                <div className="flex flex-wrap items-center justify-center gap-2.5">
-                  <button
-                    onClick={() => loadSurahData(selectedSurah, true)}
-                    className="px-4 py-2 rounded-xl bg-[#1B4332] text-white text-xs font-semibold flex items-center gap-1.5 hover:bg-[#245741] transition"
-                  >
-                    <RefreshCw className="w-3.5 h-3.5" />
-                    <span>আবার লোড করুন</span>
-                  </button>
-                  <button
-                    onClick={() => handleSelectSurah(1, 1)}
-                    className={`px-4 py-2 rounded-xl border text-xs font-semibold transition ${theme.bg} ${theme.border}`}
-                  >
-                    সূরা আল-ফাতিহায় ফিরুন
-                  </button>
-                </div>
-              </div>
-            ) : displayedAyahs.length === 0 ? (
-              <div
-                className={`text-center py-14 px-4 rounded-3xl border ${theme.surface} ${theme.border}`}
-              >
-                <p className="text-base font-semibold mb-1">কোনো ফলাফল পাওয়া যায়নি</p>
-                <p className={`text-xs ${theme.textSecondary}`}>
-                  অন্য আরবি বা বাংলা শব্দ দিয়ে খুঁজুন অথবা সূরা:আয়াত (যেমন 1:1) লিখুন।
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-7">
-                {displayedAyahs.map((ayah) => {
-                  const ayahKey = `${selectedSurah}:${ayah.numberInSurah}`;
-                  const isFav = favorites.some(
-                    (f) => f.surah === selectedSurah && f.ayah === ayah.numberInSurah
-                  );
-                  const isCopied = copiedId === ayahKey;
-                  const isEditingThisAyah = globalEditMode || editingAyahKey === ayahKey;
-                  const currentDraft = draftEdits[ayahKey];
-
-                  return (
-                    <article
-                      key={ayahKey}
-                      id={`ayah-${selectedSurah}-${ayah.numberInSurah}`}
-                      className={`rounded-3xl border shadow-sm overflow-hidden transition-all ${
-                        isEditingThisAyah
-                          ? 'border-amber-500 ring-2 ring-amber-500/20'
-                          : theme.border
-                      } ${theme.surface}`}
-                    >
-                      <div
-                        className={`px-4 sm:px-6 py-3 border-b flex flex-wrap items-center justify-between gap-2 ${theme.surfaceSubtle} ${theme.border}`}
-                      >
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span
-                            className={`px-3 py-1 rounded-full text-xs font-bold border ${theme.accentBadge}`}
-                          >
-                            সূরা {toBengaliDigits(selectedSurah)} : আয়াত{' '}
-                            {toBengaliDigits(ayah.numberInSurah)}
-                          </span>
-                          <span className={`text-xs ${theme.textSecondary}`}>
-                            ({toBengaliDigits(ayah.words.length)}টি শব্দ)
-                          </span>
-                          {ayah.isEdited && (
-                            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35">
-                              ✓ সংরক্ষিত
-                            </span>
-                          )}
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {isEditingThisAyah ? (
-                            <>
-                              <button
-                                onClick={() => saveAyahEdits(ayah)}
-                                className="px-3 py-1.5 rounded-xl bg-[#1B4332] hover:bg-[#245741] text-white text-xs font-semibold flex items-center gap-1.5 transition"
-                              >
-                                <Save className="w-3.5 h-3.5" />
-                                <span>সেভ করুন</span>
-                              </button>
-
-                              {ayah.isEdited && (
-                                <button
-                                  onClick={() => resetAyahToDefault(ayah)}
-                                  title="ডিফল্ট বাংলা অর্থে ফিরে যান"
-                                  className={`px-2.5 py-1.5 rounded-xl border text-xs font-medium flex items-center gap-1 transition ${theme.surface} ${theme.border} hover:border-red-400 hover:text-red-600`}
-                                >
-                                  <RotateCcw className="w-3.5 h-3.5" />
-                                  <span>ডিফল্ট</span>
-                                </button>
-                              )}
-
-                              {!globalEditMode && (
-                                <button
-                                  onClick={() => cancelEditingAyah(ayahKey)}
-                                  className={`px-2.5 py-1.5 rounded-xl border text-xs font-medium transition ${theme.surface} ${theme.border}`}
-                                >
-                                  বাতিল
-                                </button>
-                              )}
-                            </>
-                          ) : (
-                            <>
-                              <button
-                                onClick={() => startEditingAyah(ayah)}
-                                className={`px-3 py-1.5 rounded-xl border text-xs font-semibold flex items-center gap-1.5 transition ${theme.surface} ${theme.border} hover:border-amber-500 hover:text-amber-700 dark:hover:text-amber-300`}
-                              >
-                                <Edit3 className="w-3.5 h-3.5" />
-                                <span>সম্পাদনা</span>
-                              </button>
-
-                              {ayah.isEdited && (
-                                <button
-                                  onClick={() => resetAyahToDefault(ayah)}
-                                  title="ডিফল্ট বাংলা অর্থে ফিরে যান"
-                                  className={`p-1.5 rounded-xl border text-xs transition ${theme.surface} ${theme.border} hover:border-red-400 hover:text-red-600`}
-                                >
-                                  <RotateCcw className="w-3.5 h-3.5" />
-                                </button>
-                              )}
-                            </>
-                          )}
-
-                          <button
-                            onClick={() => toggleFavorite(ayah)}
-                            className={`px-3 py-1.5 rounded-xl border text-xs font-medium flex items-center gap-1.5 transition ${
-                              isFav
-                                ? 'bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-300'
-                                : `${theme.surface} ${theme.border} hover:border-[#B08D57]`
-                            }`}
-                          >
-                            <Bookmark
-                              className={`w-3.5 h-3.5 ${isFav ? 'fill-current' : ''}`}
-                            />
-                            <span className="hidden sm:inline">{isFav ? 'সংরক্ষিত' : 'সংরক্ষণ'}</span>
-                          </button>
-
-                          <button
-                            onClick={() => handleCopyAyah(ayah)}
-                            className={`px-3 py-1.5 rounded-xl border text-xs font-medium flex items-center gap-1.5 transition ${theme.surface} ${theme.border} hover:border-[#B08D57]`}
-                          >
-                            {isCopied ? (
-                              <>
-                                <Check className="w-3.5 h-3.5 text-emerald-600" />
-                                <span className="hidden sm:inline">কপি হয়েছে</span>
-                              </>
-                            ) : (
-                              <>
-                                <Copy className="w-3.5 h-3.5" />
-                                <span className="hidden sm:inline">কপি</span>
-                              </>
-                            )}
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="px-4 sm:px-7 pt-6 pb-5 text-right">
-                        <p
-                          dir="rtl"
-                          className="leading-[2.25] tracking-normal select-text"
-                          style={{
-                            fontFamily: "'Amiri Quran', 'Scheherazade New', 'Amiri', serif",
-                            fontSize: `${arabicFontSize}px`
-                          }}
-                        >
-                          {ayah.arabic}{' '}
-                          <span className="inline-flex items-center justify-center text-lg sm:text-xl mx-1 px-2 py-0.5 rounded-full border border-[#B08D57]/50 text-[#9A743A] dark:text-[#E2C275] align-middle">
-                            ﴿{toBengaliDigits(ayah.numberInSurah)}﴾
-                          </span>
-                        </p>
-                      </div>
-
-                      <div className="px-4 sm:px-7 pb-5">
-                        <div className="flex items-center justify-between mb-2.5">
-                          <span
-                            className={`text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 ${theme.accentText}`}
-                          >
-                            <Sparkles className="w-3.5 h-3.5" />
-                            শব্দে শব্দে বিশ্লেষণ (মূল আরবি ক্রম অনুযায়ী)
-                          </span>
-                          {isEditingThisAyah && (
-                            <span className="text-xs font-semibold text-amber-600 dark:text-amber-400">
-                              নিচের ঘরগুলোতে বাংলা উচ্চারণ ও অর্থ পরিবর্তন করুন
-                            </span>
-                          )}
-                        </div>
-
-                        {wordLayout === 'table' ? (
-                          <div className={`overflow-x-auto rounded-2xl border ${theme.border}`}>
-                            <table className="w-full text-left border-collapse">
-                              <thead>
-                                <tr
-                                  className={`text-xs font-bold border-b ${theme.tableHeader} ${theme.border}`}
-                                >
-                                  <th className="py-2.5 px-3 w-14 text-center">ক্রম</th>
-                                  <th className="py-2.5 px-4 text-right">
-                                    Arabic Word (আরবি শব্দ)
-                                  </th>
-                                  {showPronunciation && (
-                                    <th className="py-2.5 px-4">
-                                      Bengali Pronunciation (বাংলা উচ্চারণ)
-                                    </th>
-                                  )}
-                                  <th className="py-2.5 px-4">
-                                    Bengali Meaning (শব্দার্থ)
-                                  </th>
-                                </tr>
-                              </thead>
-                              <tbody className="divide-y divide-[#E6DFD3] dark:divide-[#263C34]">
-                                {ayah.words.map((word) => {
-                                  const posStr = String(word.position);
-                                  const draftWord = currentDraft?.words?.[posStr];
-                                  const displayPronunciation =
-                                    draftWord?.tr !== undefined
-                                      ? draftWord.tr
-                                      : word.pronunciation;
-                                  const displayMeaning =
-                                    draftWord?.bn !== undefined
-                                      ? draftWord.bn
-                                      : word.meaning;
-                                  const displayNote =
-                                    draftWord?.note !== undefined
-                                      ? draftWord.note
-                                      : word.note || '';
-
-                                  return (
-                                    <tr
-                                      key={word.position}
-                                      className={`transition-colors ${theme.tableRowHover}`}
-                                    >
-                                      <td
-                                        className={`py-3 px-3 text-center text-xs font-semibold ${theme.textSecondary}`}
-                                      >
-                                        {toBengaliDigits(word.position)}
-                                      </td>
-                                      <td
-                                        dir="rtl"
-                                        className="py-3 px-4 text-right text-2xl sm:text-[26px] font-normal"
-                                        style={{
-                                          fontFamily:
-                                            "'Amiri Quran', 'Scheherazade New', serif"
-                                        }}
-                                      >
-                                        {word.arabic}
-                                      </td>
-                                      {showPronunciation && (
-                                        <td className="py-3 px-4 text-sm sm:text-base font-medium text-[#1B4332] dark:text-[#6EE7B7]">
-                                          {isEditingThisAyah ? (
-                                            <input
-                                              type="text"
-                                              value={displayPronunciation}
-                                              onChange={(e) =>
-                                                handleDraftWordChange(
-                                                  ayah,
-                                                  word.position,
-                                                  'pronunciation',
-                                                  e.target.value
-                                                )
-                                              }
-                                              placeholder="বাংলা উচ্চারণ..."
-                                              className={`w-full min-w-[120px] px-2.5 py-1.5 rounded-xl border text-sm font-medium outline-none focus:border-amber-500 ${theme.bg} ${theme.border} ${theme.textPrimary}`}
-                                            />
-                                          ) : (
-                                            displayPronunciation
-                                          )}
-                                        </td>
-                                      )}
-                                      <td className="py-3 px-4 text-sm sm:text-base">
-                                        {isEditingThisAyah ? (
-                                          <div className="space-y-1.5 min-w-[190px]">
-                                            <input
-                                              type="text"
-                                              value={displayMeaning}
-                                              onChange={(e) =>
-                                                handleDraftWordChange(
-                                                  ayah,
-                                                  word.position,
-                                                  'meaning',
-                                                  e.target.value
-                                                )
-                                              }
-                                              placeholder="শব্দের বাংলা অর্থ লিখুন..."
-                                              className={`w-full px-2.5 py-1.5 rounded-xl border text-sm font-medium outline-none focus:border-amber-500 ${theme.bg} ${theme.border}`}
-                                            />
-                                            <input
-                                              type="text"
-                                              value={displayNote}
-                                              onChange={(e) =>
-                                                handleDraftWordChange(
-                                                  ayah,
-                                                  word.position,
-                                                  'note',
-                                                  e.target.value
-                                                )
-                                              }
-                                              placeholder="কুরআনিক শাব্দিক টীকা (ঐচ্ছিক)..."
-                                              className={`w-full px-2.5 py-1 rounded-lg border text-xs outline-none focus:border-amber-500 ${theme.bg} ${theme.border} ${theme.textSecondary}`}
-                                            />
-                                          </div>
-                                        ) : (
-                                          <>
-                                            <div className="font-medium">{displayMeaning}</div>
-                                            {displayNote && (
-                                              <div
-                                                className={`mt-1 text-xs flex items-start gap-1 ${theme.textSecondary}`}
-                                              >
-                                                <Info className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[#B08D57]" />
-                                                <span>{displayNote}</span>
-                                              </div>
-                                            )}
-                                          </>
-                                        )}
-                                      </td>
-                                    </tr>
-                                  );
-                                })}
-                              </tbody>
-                            </table>
-                          </div>
-                        ) : (
-                          <div
-                            dir="rtl"
-                            className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5"
-                          >
-                            {ayah.words.map((word) => {
-                              const posStr = String(word.position);
-                              const draftWord = currentDraft?.words?.[posStr];
-                              const displayPronunciation =
-                                draftWord?.tr !== undefined
-                                  ? draftWord.tr
-                                  : word.pronunciation;
-                              const displayMeaning =
-                                draftWord?.bn !== undefined
-                                  ? draftWord.bn
-                                  : word.meaning;
-
-                              return (
-                                <div
-                                  key={word.position}
-                                  dir="ltr"
-                                  className={`p-3 rounded-2xl border flex flex-col items-center text-center transition ${theme.surfaceSubtle} ${theme.border} hover:border-[#B08D57]`}
-                                >
-                                  <span
-                                    className={`self-start text-[11px] font-bold px-1.5 py-0.5 rounded-md ${theme.surface} ${theme.textSecondary}`}
-                                  >
-                                    {toBengaliDigits(word.position)}
-                                  </span>
-                                  <div
-                                    dir="rtl"
-                                    className="text-2xl sm:text-3xl my-1.5"
-                                    style={{
-                                      fontFamily:
-                                        "'Amiri Quran', 'Scheherazade New', serif"
-                                    }}
-                                  >
-                                    {word.arabic}
-                                  </div>
-                                  {isEditingThisAyah ? (
-                                    <div className="w-full space-y-1.5 mt-1">
-                                      {showPronunciation && (
-                                        <input
-                                          type="text"
-                                          value={displayPronunciation}
-                                          onChange={(e) =>
-                                            handleDraftWordChange(
-                                              ayah,
-                                              word.position,
-                                              'pronunciation',
-                                              e.target.value
-                                            )
-                                          }
-                                          placeholder="উচ্চারণ"
-                                          className={`w-full px-2 py-1 rounded-lg border text-xs text-center font-semibold outline-none focus:border-amber-500 ${theme.surface} ${theme.border}`}
-                                        />
-                                      )}
-                                      <input
-                                        type="text"
-                                        value={displayMeaning}
-                                        onChange={(e) =>
-                                          handleDraftWordChange(
-                                            ayah,
-                                            word.position,
-                                            'meaning',
-                                            e.target.value
-                                          )
-                                        }
-                                        placeholder="বাংলা শব্দার্থ"
-                                        className={`w-full px-2 py-1 rounded-lg border text-xs text-center font-medium outline-none focus:border-amber-500 ${theme.surface} ${theme.border}`}
-                                      />
-                                    </div>
-                                  ) : (
-                                    <>
-                                      {showPronunciation && (
-                                        <div className="text-xs font-semibold text-[#1B4332] dark:text-[#6EE7B7] mb-1">
-                                          {displayPronunciation}
-                                        </div>
-                                      )}
-                                      <div className="text-xs sm:text-sm font-medium leading-snug">
-                                        {displayMeaning}
-                                      </div>
-                                    </>
-                                  )}
-                                </div>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>
-
-                      <div
-                        className={`px-4 sm:px-7 py-4 border-t ${theme.surfaceSubtle} ${theme.border}`}
-                      >
-                        <div className="text-xs font-bold uppercase tracking-wider text-[#9A743A] dark:text-[#E2C275] mb-1.5">
-                          প্রাসঙ্গিক পূর্ণাঙ্গ অর্থ (কুরআনিক প্রেক্ষাপট অনুযায়ী)
-                        </div>
-                        {isEditingThisAyah ? (
-                          <div className="space-y-2.5">
-                            <textarea
-                              rows={2}
-                              value={
-                                currentDraft?.translation !== undefined
-                                  ? currentDraft.translation
-                                  : ayah.contextualMeaning
-                              }
-                              onChange={(e) =>
-                                handleDraftContextualChange(ayah, e.target.value)
-                              }
-                              placeholder="আয়াতের প্রাসঙ্গিক পূর্ণাঙ্গ বাংলা অর্থ লিখুন..."
-                              className={`w-full px-3.5 py-2.5 rounded-2xl border text-base font-medium leading-relaxed outline-none focus:border-amber-500 ${theme.surface} ${theme.border}`}
-                            />
-                            <div className="flex flex-wrap items-center justify-end gap-2">
-                              {ayah.isEdited && (
-                                <button
-                                  onClick={() => resetAyahToDefault(ayah)}
-                                  className={`px-3 py-1.5 rounded-xl border text-xs font-medium flex items-center gap-1.5 transition ${theme.surface} ${theme.border} hover:border-red-400 hover:text-red-600`}
-                                >
-                                  <RotateCcw className="w-3.5 h-3.5" />
-                                  <span>ডিফল্ট ফিরিয়ে আনুন</span>
-                                </button>
-                              )}
-                              {!globalEditMode && (
-                                <button
-                                  onClick={() => cancelEditingAyah(ayahKey)}
-                                  className={`px-3 py-1.5 rounded-xl border text-xs font-medium transition ${theme.surface} ${theme.border}`}
-                                >
-                                  বাতিল
-                                </button>
-                              )}
-                              <button
-                                onClick={() => saveAyahEdits(ayah)}
-                                className="px-4 py-1.5 rounded-xl bg-[#1B4332] hover:bg-[#245741] text-white text-xs font-semibold flex items-center gap-1.5 transition"
-                              >
-                                <Save className="w-3.5 h-3.5" />
-                                <span>পরিবর্তন সেভ করুন</span>
-                              </button>
-                            </div>
-                          </div>
-                        ) : (
-                          <p className="text-base sm:text-lg font-medium leading-relaxed">
-                            {ayah.contextualMeaning}
-                          </p>
-                        )}
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            )}
-
-            <div className="mt-8 flex items-center justify-between gap-3">
-              <button
-                onClick={handlePrevAyah}
-                disabled={selectedSurah === 1 && selectedAyah === 1}
-                className={`px-4 py-2.5 rounded-2xl border text-sm font-semibold flex items-center gap-2 transition disabled:opacity-40 ${theme.surface} ${theme.border} hover:border-[#B08D57]`}
-              >
-                <ChevronLeft className="w-4 h-4" />
-                <span>পূর্ববর্তী আয়াত</span>
-              </button>
-
-              <span className={`text-xs font-medium ${theme.textSecondary}`}>
-                সূরা {toBengaliDigits(selectedSurah)} / ১১৪
-              </span>
-
-              <button
-                onClick={handleNextAyah}
-                disabled={
-                  selectedSurah === 114 && selectedAyah >= (ayahsData.length || 6)
-                }
-                className={`px-4 py-2.5 rounded-2xl border text-sm font-semibold flex items-center gap-2 transition disabled:opacity-40 ${theme.surface} ${theme.border} hover:border-[#B08D57]`}
-              >
-                <span>পরবর্তী আয়াত</span>
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          </main>
-
-          {isSidebarOpen && (
-            <div className="fixed inset-0 z-50 flex">
-              <div
-                className="fixed inset-0 bg-black/50 backdrop-blur-xs"
-                onClick={() => setIsSidebarOpen(false)}
-              />
-              <aside
-                className={`relative w-80 max-w-[85vw] h-full flex flex-col border-r shadow-2xl z-10 ${theme.surface} ${theme.border}`}
-              >
-                <div className={`p-4 border-b flex items-center justify-between ${theme.border}`}>
-                  <div>
-                    <h2 className="text-base font-bold">সকল সূরা (১১৪টি)</h2>
-                    <p className={`text-xs ${theme.textSecondary}`}>যেকোনো সূরা নির্বাচন করুন</p>
-                  </div>
-                  <button
-                    onClick={() => setIsSidebarOpen(false)}
-                    className={`p-2 rounded-xl border ${theme.border}`}
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-
-                <div className="p-3">
-                  <div className="relative">
-                    <Search
-                      className={`w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 ${theme.textSecondary}`}
-                    />
-                    <input
-                      type="text"
-                      value={surahFilterQuery}
-                      onChange={(e) => setSurahFilterQuery(e.target.value)}
-                      placeholder="সূরার নাম বা নম্বর খুঁজুন..."
-                      className={`w-full pl-9 pr-3 py-2 rounded-xl border text-xs outline-none ${theme.bg} ${theme.border}`}
-                    />
-                  </div>
-                </div>
-
-                <div className="flex-1 overflow-y-auto px-3 pb-6 space-y-1.5">
-                  {filteredSurahList.map((s) => {
-                    const active = s.number === selectedSurah;
-                    return (
-                      <button
-                        key={s.number}
-                        onClick={() => handleSelectSurah(s.number, 1)}
-                        className={`w-full p-3 rounded-2xl border flex items-center justify-between text-left transition ${
-                          active
-                            ? 'bg-[#1B4332] text-white border-[#1B4332]'
-                            : `${theme.bg} ${theme.border} hover:border-[#B08D57]`
-                        }`}
-                      >
-                        <div className="flex items-center gap-3">
-                          <span
-                            className={`w-8 h-8 rounded-xl text-xs font-bold flex items-center justify-center ${
-                              active
-                                ? 'bg-white/15 text-white'
-                                : `${theme.surface} ${theme.textPrimary}`
-                            }`}
-                          >
-                            {toBengaliDigits(s.number)}
-                          </span>
-                          <div>
-                            <div className="text-sm font-bold">{s.bengaliName}</div>
-                            <div
-                              className={`text-[11px] ${
-                                active ? 'text-emerald-200' : theme.textSecondary
-                              }`}
-                            >
-                              আয়াত: {toBengaliDigits(s.numberOfAyahs)} •{' '}
-                              {s.revelationType === 'Meccan' ? 'মাক্কী' : 'মাদানী'}
-                            </div>
-                          </div>
-                        </div>
-
-                        <span
-                          dir="rtl"
-                          className="text-lg font-bold"
-                          style={{ fontFamily: "'Amiri', serif" }}
-                        >
-                          {s.name.replace('سُورَةُ ', '')}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </aside>
-            </div>
-          )}
-
-          {isFavoritesOpen && (
-            <div className="fixed inset-0 z-50 flex justify-end">
-              <div
-                className="fixed inset-0 bg-black/50 backdrop-blur-xs"
-                onClick={() => setIsFavoritesOpen(false)}
-              />
-              <aside
-                className={`relative w-88 max-w-[88vw] h-full flex flex-col border-l shadow-2xl z-10 ${theme.surface} ${theme.border}`}
-              >
-                <div className={`p-4 border-b flex items-center justify-between ${theme.border}`}>
-                  <div className="flex items-center gap-2">
-                    <Bookmark className="w-4 h-4 text-[#B08D57]" />
-                    <h2 className="text-base font-bold">সংরক্ষিত আয়াতসমূহ</h2>
-                  </div>
-                  <button
-                    onClick={() => setIsFavoritesOpen(false)}
-                    className={`p-2 rounded-xl border ${theme.border}`}
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-
-                <div className="flex-1 overflow-y-auto p-3 space-y-2.5">
-                  {favorites.length === 0 ? (
-                    <div className={`text-center py-12 text-xs ${theme.textSecondary}`}>
-                      এখনো কোনো আয়াত সংরক্ষণ করা হয়নি।
-                    </div>
-                  ) : (
-                    favorites.map((fav) => (
-                      <div
-                        key={`${fav.surah}:${fav.ayah}`}
-                        className={`p-3.5 rounded-2xl border transition ${theme.bg} ${theme.border}`}
-                      >
-                        <div className="flex items-center justify-between mb-2">
-                          <button
-                            onClick={() => {
-                              handleSelectSurah(fav.surah, fav.ayah);
-                              setViewMode('single');
-                              setIsFavoritesOpen(false);
-                            }}
-                            className="text-xs font-bold text-[#1B4332] dark:text-[#34D399] flex items-center gap-1 hover:underline"
-                          >
-                            <span>
-                              সূরা {fav.surahName || toBengaliDigits(fav.surah)} (
-                              {toBengaliDigits(fav.surah)}:{toBengaliDigits(fav.ayah)})
-                            </span>
-                            <ArrowUpRight className="w-3.5 h-3.5" />
-                          </button>
-
-                          <button
-                            onClick={() =>
-                              setFavorites((prev) =>
-                                prev.filter(
-                                  (item) =>
-                                    !(
-                                      item.surah === fav.surah &&
-                                      item.ayah === fav.ayah
-                                    )
-                                )
-                              )
-                            }
-                            className={`text-xs ${theme.textSecondary} hover:text-red-500`}
-                          >
-                            মুছুন
-                          </button>
-                        </div>
-
-                        <p
-                          dir="rtl"
-                          className="text-right text-xl mb-1.5"
-                          style={{ fontFamily: "'Amiri Quran', serif" }}
-                        >
-                          {fav.arabic}
-                        </p>
-                        <p className={`text-xs leading-relaxed ${theme.textSecondary}`}>
-                          {fav.meaning}
-                        </p>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </aside>
-            </div>
-          )}
-        </div>
-      );
+      }
+      renderAyahs();
     }
 
-    const root = ReactDOM.createRoot(document.getElementById('root'));
-    root.render(<App />);
+    async function syncAllOnline() {
+      document.getElementById("saveStatus").textContent = "⏳ অনলাইন থেকে বর্তমান সুরা সিঙ্ক হচ্ছে...";
+      delete db[currentSurah];
+      await loadSurah(currentSurah);
+    }
+
+    function renderAyahs() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const list = db[currentSurah] || [];
+      document.getElementById("surahMeta").textContent = `মোট আয়াত: ${toBnNum(list.length)}`;
+      const container = document.getElementById("ayahList");
+      container.innerHTML = "";
+
+      list.forEach((ayah, aIdx) => {
+        const match = !q || ayah.ar.includes(q) || ayah.tr.toLowerCase().includes(q) ||
+          ayah.words.some(w => w.pr.toLowerCase().includes(q) || w.mn.toLowerCase().includes(q));
+        if (!match) return;
+
+        const card = document.createElement("div");
+        card.className = "ayah-card";
+
+        let rows = "";
+        ayah.words.forEach((w, wIdx) => {
+          rows += `<tr>
+            <td class="ar-cell">${w.ar}</td>
+            <td class="editable" onclick="openWordEdit(${aIdx},${wIdx})">${w.pr}</td>
+            <td class="editable" onclick="openWordEdit(${aIdx},${wIdx})">${w.mn}</td>
+          </tr>`;
+        });
+
+        card.innerHTML = `
+          <div class="ayah-head">
+            <span class="badge">আয়াত ${toBnNum(ayah.num)}</span>
+            <div style="display:flex;gap:6px">
+              <button onclick="openAyahEdit(${aIdx})">✏️ অনুবাদ এডিট</button>
+              <button onclick="copyAyah(${aIdx})">📋 কপি</button>
+            </div>
+          </div>
+          <div class="arabic-full">${ayah.ar}</div>
+          <table>
+            <thead><tr><th style="text-align:right">আরবি শব্দ</th><th>বাংলা উচ্চারণ</th><th>বাংলা অর্থ</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+          <div class="full-tr"><strong>পূর্ণ আয়াত অনুবাদ:</strong> ${ayah.tr}</div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function openWordEdit(aIdx, wIdx) {
+      const w = db[currentSurah][aIdx].words[wIdx];
+      editTarget = { type: "word", aIdx, wIdx };
+      document.getElementById("modalTitle").textContent = `শব্দ সম্পাদনা (${w.ar})`;
+      document.getElementById("editPron").style.display = "block";
+      document.getElementById("editPron").value = w.pr;
+      document.getElementById("editMean").value = w.mn;
+      document.getElementById("editModal").classList.add("open");
+    }
+
+    function openAyahEdit(aIdx) {
+      const a = db[currentSurah][aIdx];
+      editTarget = { type: "ayah", aIdx };
+      document.getElementById("modalTitle").textContent = `আয়াত ${toBnNum(a.num)} অনুবাদ সম্পাদনা`;
+      document.getElementById("editPron").style.display = "none";
+      document.getElementById("editMean").value = a.tr;
+      document.getElementById("editModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("editModal").classList.remove("open");
+      editTarget = null;
+    }
+
+    function saveEdit() {
+      if (!editTarget) return;
+      if (editTarget.type === "word") {
+        const w = db[currentSurah][editTarget.aIdx].words[editTarget.wIdx];
+        w.pr = document.getElementById("editPron").value.trim();
+        w.mn = document.getElementById("editMean").value.trim();
+      } else {
+        db[currentSurah][editTarget.aIdx].tr = document.getElementById("editMean").value.trim();
+      }
+      persistDB("পরিবর্তন স্থায়ীভাবে সেভ হয়েছে");
+      closeModal();
+      renderAyahs();
+    }
+
+    function copyAyah(aIdx) {
+      const a = db[currentSurah][aIdx];
+      const txt = `${SURAH_NAMES[currentSurah - 1]} - আয়াত ${toBnNum(a.num)}\n${a.ar}\n${a.tr}`;
+      navigator.clipboard.writeText(txt);
+      document.getElementById("saveStatus").textContent = "📋 আয়াত কপি করা হয়েছে";
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Al-Kitab-Backup.json";
+      a.click();
+    }
+
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          db = JSON.parse(ev.target.result);
+          persistDB("ব্যাকআপ রিস্টোর সম্পন্ন");
+          renderAyahs();
+        } catch (err) { alert("সঠিক JSON ব্যাকআপ ফাইল নির্বাচন করুন।"); }
+      };
+      reader.readAsText(file);
+    }
+
+    initDB();
+    initUI();
   </script>
 </body>
 </html>
